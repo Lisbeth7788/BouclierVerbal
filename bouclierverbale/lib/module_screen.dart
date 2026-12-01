@@ -157,14 +157,14 @@ class _ModuleScreenState extends State<ModuleScreen> {
                               module.scenarios.length,
                           semanticsLabel: 'Scénarios réussis',
                           minHeight: 8,
-                          backgroundColor: const Color(0xFFE9E5F5),
+                          backgroundColor: const Color(0xFFB8DDD2),
                         ),
                       ),
                       const SizedBox(height: 24),
                       Container(
                         padding: const EdgeInsets.all(22),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE0D2ED),
+                          color: const Color(0xFFD2ECE4),
                           borderRadius: BorderRadius.circular(22),
                         ),
                         child: Column(
@@ -192,7 +192,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             Text(
                               scenario.situation,
                               style: theme.textTheme.titleLarge?.copyWith(
-                                color: const Color(0xFF292343),
+                                color: const Color(0xFF203A35),
                                 fontWeight: FontWeight.w700,
                                 height: 1.35,
                               ),
@@ -226,14 +226,14 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             )
                               Card(
                                 color: selectedIndex == index
-                                    ? const Color(0xFFD9C8E8)
-                                    : const Color(0xFFEDE3F3),
+                                    ? const Color(0xFFC4E5DC)
+                                    : const Color(0xFFDFF1EB),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18),
                                   side: BorderSide(
                                     color: selectedIndex == index
                                         ? theme.colorScheme.primary
-                                        : const Color(0xFFD8C9E5),
+                                        : const Color(0xFFBBDCD2),
                                     width: selectedIndex == index ? 1.5 : 1,
                                   ),
                                 ),
@@ -261,10 +261,10 @@ class _ModuleScreenState extends State<ModuleScreen> {
                         )
                       else ...[
                         Card(
-                          color: const Color(0xFFE0D2ED),
+                          color: const Color(0xFFD2ECE4),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
-                            side: const BorderSide(color: Color(0xFFD0BDE1)),
+                            side: const BorderSide(color: Color(0xFFB1D7CA)),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(16),
@@ -276,7 +276,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                                       ? 'Réponse tempérée'
                                       : 'Une réponse plus tempérée',
                                   style: theme.textTheme.titleMedium?.copyWith(
-                                    color: const Color(0xFF5146A5),
+                                    color: const Color(0xFF15695E),
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -373,7 +373,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             ),
                             leading: const Icon(
                               Icons.format_quote_rounded,
-                              color: Color(0xFF6D538F),
+                              color: Color(0xFF25766E),
                             ),
                             title: Text(phrase.text),
                             trailing: FavoriteButton(

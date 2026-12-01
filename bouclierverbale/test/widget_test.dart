@@ -643,6 +643,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('L’accueil suit un ordre clair sur grand et petit écran', (
+    tester,
+  ) async {
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final size in [const Size(1200, 1800), const Size(390, 1800)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = size.width < 560
+          ? 1.3
+          : 1;
+      await tester.pumpWidget(MyApp(key: UniqueKey(), store: MemoryStore()));
+      await tester.pumpAndSettle();
+
+      final title = find.text('Bouclier Verbal');
+      final hero = find.text('Votre voix mérite sa place.');
+      final space = find.text('Votre espace');
+      final progress = find.text('Votre progression');
+      final favorites = find.text('Mes favoris');
+      final notes = find.text('Mes confidences');
+      final domainsHeading = find.text('Choisir un domaine');
+      expect(tester.getBottomLeft(title).dy, lessThan(tester.getTopLeft(hero).dy));
+      expect(tester.getBottomLeft(hero).dy, lessThan(tester.getTopLeft(space).dy));
+      expect(tester.getBottomLeft(space).dy, lessThan(tester.getTopLeft(progress).dy));
+      expect(tester.getBottomLeft(space).dy, lessThan(tester.getTopLeft(favorites).dy));
+      expect(tester.getBottomLeft(favorites).dy, lessThan(tester.getTopLeft(notes).dy));
+      expect(tester.getBottomLeft(notes).dy, lessThan(tester.getTopLeft(domainsHeading).dy));
+      if (size.width < 560) {
+        expect(tester.getBottomLeft(progress).dy, lessThan(tester.getTopLeft(favorites).dy));
+      } else {
+        expect(tester.getTopLeft(favorites).dx, greaterThan(tester.getTopLeft(progress).dx));
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('Accueil et thèmes répartis sur un écran large et peu haut', (
     tester,
   ) async {
@@ -653,13 +690,7 @@ void main() {
 
     await tester.pumpWidget(MyApp(store: MemoryStore()));
     await tester.pumpAndSettle();
-    final hero = find.text('Votre voix mérite sa place.');
-    final score = find.text('Score : 0 / 200');
     final firstDomain = find.text('Professionnel');
-    expect(
-      tester.getTopLeft(score).dx,
-      greaterThan(tester.getTopLeft(hero).dx),
-    );
     await tester.scrollUntilVisible(
       firstDomain,
       200,

@@ -36,10 +36,10 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF5146A5),
-      primary: const Color(0xFF5146A5),
-      secondary: const Color(0xFF6D538F),
-      surface: const Color(0xFFF4EEF9),
+      seedColor: const Color(0xFF15695E),
+      primary: const Color(0xFF15695E),
+      secondary: const Color(0xFF25766E),
+      surface: const Color(0xFFEDF8F5),
     );
     return MaterialApp(
       title: 'Bouclier Verbal',
@@ -47,30 +47,30 @@ class _MyAppState extends State<MyApp> {
       theme: ThemeData(
         colorScheme: scheme,
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF4EEF9),
+        scaffoldBackgroundColor: const Color(0xFFEDF8F5),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFF4EEF9),
-          foregroundColor: Color(0xFF292343),
+          backgroundColor: Color(0xFFEDF8F5),
+          foregroundColor: Color(0xFF203A35),
           centerTitle: false,
           titleTextStyle: TextStyle(
-            color: Color(0xFF292343),
+            color: Color(0xFF203A35),
             fontSize: 20,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
           ),
         ),
         cardTheme: CardThemeData(
-          color: const Color(0xFFEDE3F3),
+          color: const Color(0xFFDFF1EB),
           elevation: 0,
           margin: const EdgeInsets.symmetric(vertical: 5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFD8C9E5)),
+            side: const BorderSide(color: Color(0xFFBBDCD2)),
           ),
         ),
         inputDecorationTheme: const InputDecorationTheme(
           filled: true,
-          fillColor: Color(0xFFEDE3F3),
+          fillColor: Color(0xFFDFF1EB),
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(

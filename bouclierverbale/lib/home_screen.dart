@@ -26,7 +26,7 @@ class HomeScreen extends StatelessWidget {
         title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.shield_rounded, color: Color(0xFF5146A5)),
+            Icon(Icons.shield_rounded, color: Color(0xFF15695E)),
             SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -66,90 +66,99 @@ class HomeScreen extends StatelessWidget {
             builder: (context, child) => ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
               children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF155E57), Color(0xFF2C8176)],
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'UN PAS À LA FOIS',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: const Color(0xFFD5F2E9),
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Votre voix mérite sa place.',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Entraînez-vous à répondre avec calme et assurance. '
+                        'Chaque petit pas compte.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: const Color(0xFFE3F7F1),
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'Votre espace',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF203A35),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 AdaptiveColumns(
                   breakpoint: 560,
                   leadingFlex: 3,
                   trailingFlex: 2,
-                  leading: Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF47387A), Color(0xFF6C568C)],
+                  leading: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Votre progression',
+                            style: theme.textTheme.labelLarge,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Score : ${progress.score} / $total',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: LinearProgressIndicator(
+                              value: progress.score / total,
+                              minHeight: 8,
+                              backgroundColor: const Color(0xFFB8DDD2),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Un point par scénario, même après plusieurs essais.',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
                       ),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'UN PAS À LA FOIS',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: const Color(0xFFE4D7F2),
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Votre voix mérite sa place.',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            height: 1.15,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Entraînez-vous à répondre avec calme et assurance. '
-                          'Chaque petit pas compte.',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: const Color(0xFFF0EAFB),
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                   trailing: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Votre progression',
-                                style: theme.textTheme.labelLarge,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Score : ${progress.score} / $total',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: LinearProgressIndicator(
-                                  value: progress.score / total,
-                                  minHeight: 8,
-                                  backgroundColor: const Color(0xFFD5C5E4),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Un point par scénario, même après plusieurs essais.',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
                       Card(
                         child: ListTile(
                           contentPadding: const EdgeInsets.symmetric(
@@ -157,7 +166,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                           leading: const Icon(
                             Icons.favorite_rounded,
-                            color: Color(0xFF6D538F),
+                            color: Color(0xFF25766E),
                           ),
                           title: const Text(
                             'Mes favoris',
@@ -199,7 +208,7 @@ class HomeScreen extends StatelessWidget {
                   'Choisir un domaine',
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF292343),
+                    color: const Color(0xFF203A35),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -225,8 +234,8 @@ class HomeScreen extends StatelessWidget {
                           ),
                           leading: _IconBadge(
                             icon: domains[index].icon,
-                            background: const Color(0xFFD9C8E8),
-                            color: const Color(0xFF5146A5),
+                            background: const Color(0xFFC4E5DC),
+                            color: const Color(0xFF15695E),
                           ),
                           title: Text(
                             domains[index].title,
