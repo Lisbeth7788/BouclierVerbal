@@ -164,7 +164,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                       Container(
                         padding: const EdgeInsets.all(22),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFCDBBEA),
+                          color: const Color(0xFFE0D2ED),
                           borderRadius: BorderRadius.circular(22),
                         ),
                         child: Column(
@@ -226,14 +226,14 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             )
                               Card(
                                 color: selectedIndex == index
-                                    ? const Color(0xFFCDBAE9)
-                                    : const Color(0xFFF4E4F0),
+                                    ? const Color(0xFFD9C8E8)
+                                    : const Color(0xFFEDE3F3),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18),
                                   side: BorderSide(
                                     color: selectedIndex == index
                                         ? theme.colorScheme.primary
-                                        : const Color(0xFFCAB4D5),
+                                        : const Color(0xFFD8C9E5),
                                     width: selectedIndex == index ? 1.5 : 1,
                                   ),
                                 ),
@@ -261,10 +261,10 @@ class _ModuleScreenState extends State<ModuleScreen> {
                         )
                       else ...[
                         Card(
-                          color: const Color(0xFFE4F4ED),
+                          color: const Color(0xFFE0D2ED),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
-                            side: const BorderSide(color: Color(0xFFBBDDCB)),
+                            side: const BorderSide(color: Color(0xFFD0BDE1)),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(16),
@@ -276,7 +276,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                                       ? 'Réponse tempérée'
                                       : 'Une réponse plus tempérée',
                                   style: theme.textTheme.titleMedium?.copyWith(
-                                    color: const Color(0xFF205D47),
+                                    color: const Color(0xFF5146A5),
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -373,7 +373,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             ),
                             leading: const Icon(
                               Icons.format_quote_rounded,
-                              color: Color(0xFFB34366),
+                              color: Color(0xFF6D538F),
                             ),
                             title: Text(phrase.text),
                             trailing: FavoriteButton(

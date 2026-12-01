@@ -65,7 +65,7 @@ class FavoritesScreen extends StatelessWidget {
                     Icon(
                       Icons.favorite_rounded,
                       size: 56,
-                      color: Color(0xFFB34366),
+                      color: Color(0xFF6D538F),
                     ),
                     SizedBox(height: 20),
                     Text(
