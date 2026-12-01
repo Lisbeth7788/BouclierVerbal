@@ -1,0 +1,51 @@
+# Bouclier Verbal
+
+Application Flutter d'entraînement à répondre avec calme aux critiques
+sociales. Le menu donne accès à dix domaines de vie : professionnel,
+personnel, social, numérique, relations de couple, famille, proches,
+voisinage, inconnus et discriminations. Chaque domaine propose plusieurs
+thèmes, chacun avec dix scénarios à trois choix et des phrases à
+adapter. Après validation, l'application indique la réponse la plus tempérée
+et explique pourquoi elle est proposée.
+Pour passer au scénario suivant, choisissez une réponse, sélectionnez
+« Valider ma réponse », puis « Scénario suivant » sous l'explication.
+Le sélecteur « Accéder directement à un scénario » permet aussi de choisir
+n'importe quel scénario sans avoir à parcourir ou réussir les précédents.
+
+Chaque scénario réussi rapporte un point au maximum, même après plusieurs
+essais. Les réponses tempérées et les phrases prêtes à l'emploi peuvent être
+ajoutées ou retirées des favoris. Le score et les favoris sont conservés
+localement sur l'appareil ou dans le navigateur, sans synchronisation entre
+appareils. Effacer les données de l'application ou du navigateur les supprime.
+
+## Lancer et vérifier
+
+```sh
+flutter run -d web-server --web-port 8767
+flutter test
+flutter analyze
+```
+
+Ouvrir ensuite `http://localhost:8767/`. Dans VS Code, la configuration
+« Bouclier Verbal - Chrome (port 8767) » utilise la même adresse. Un seul
+serveur peut occuper ce port à la fois : arrêtez le lancement précédent avant
+d'en démarrer un autre. Les données locales du navigateur sont associées à
+l'adresse et au port ; celles enregistrées sur un autre port ne sont pas
+transférées automatiquement.
+
+## Organisation
+
+- `lib/scenarios.dart` définit les domaines, les thèmes et leurs contenus. Chaque
+  scénario doit avoir exactement trois réponses, dont une seule marquée
+  `isTempered`, ainsi qu'une explication. Les identifiants des scénarios et
+  des phrases doivent être uniques et rester stables pour conserver les
+  scores et les favoris. Les contenus d'origine sont réutilisés par identifiant
+  dans leur nouveau domaine.
+- `lib/additional_scenarios.dart` contient les scénarios supplémentaires,
+  regroupés par identifiant de thème.
+- `lib/home_screen.dart` affiche les domaines ; `lib/domain_screen.dart`
+  affiche les thèmes de chaque domaine.
+- `lib/module_screen.dart` gère la sélection, la validation et la progression
+  dans le module. La position dans un module n'est pas enregistrée.
+- `lib/progress.dart` gère la persistance locale du score et des favoris ;
+  `lib/favorites_screen.dart` affiche les éléments enregistrés.

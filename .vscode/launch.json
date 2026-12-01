@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Bouclier Verbal - Chrome (port 8767)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}\\bouclierverbale",
+      "program": "${workspaceFolder}\\bouclierverbale\\lib\\main.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--web-port=8767"]
+    }
+  ]
+}
