@@ -74,13 +74,22 @@ class HomeScreen extends StatelessWidget {
                       end: Alignment.bottomRight,
                       colors: [Color(0xFF155E57), Color(0xFF2C8176)],
                     ),
+                    image: const DecorationImage(
+                      image: AssetImage('assets/ocean-pexels-4628206.jpg'),
+                      fit: BoxFit.cover,
+                      colorFilter: ColorFilter.mode(
+                        Color(0xB2003934),
+                        BlendMode.srcOver,
+                      ),
+                    ),
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
                         'UN PAS À LA FOIS',
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: const Color(0xFFD5F2E9),
                           fontWeight: FontWeight.w800,
@@ -90,6 +99,7 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         'Votre voix mérite sa place.',
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -100,6 +110,7 @@ class HomeScreen extends StatelessWidget {
                       Text(
                         'Entraînez-vous à répondre avec calme et assurance. '
                         'Chaque petit pas compte.',
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: const Color(0xFFE3F7F1),
                           height: 1.4,
@@ -111,6 +122,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 Text(
                   'Votre espace',
+                  textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: const Color(0xFF203A35),
@@ -125,15 +137,17 @@ class HomeScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
                             'Votre progression',
+                            textAlign: TextAlign.center,
                             style: theme.textTheme.labelLarge,
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'Score : ${progress.score} / $total',
+                            textAlign: TextAlign.center,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
                             ),
@@ -146,11 +160,6 @@ class HomeScreen extends StatelessWidget {
                               minHeight: 8,
                               backgroundColor: const Color(0xFFB8DDD2),
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Un point par scénario, même après plusieurs essais.',
-                            style: theme.textTheme.bodySmall,
                           ),
                         ],
                       ),
@@ -206,6 +215,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 Text(
                   'Choisir un domaine',
+                  textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: const Color(0xFF203A35),
@@ -214,6 +224,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'Choisissez un domaine de vie pour découvrir ses thèmes.',
+                  textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 12),

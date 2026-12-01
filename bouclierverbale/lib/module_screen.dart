@@ -203,6 +203,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                       const SizedBox(height: 24),
                       Text(
                         'Quelle réponse vous semble la plus tempérée ?',
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -271,13 +272,16 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  scenario.options[selectedIndex!].isTempered
-                                      ? 'Réponse tempérée'
-                                      : 'Une réponse plus tempérée',
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: const Color(0xFF15695E),
-                                    fontWeight: FontWeight.w800,
+                                Center(
+                                  child: Text(
+                                    scenario.options[selectedIndex!].isTempered
+                                        ? 'Réponse tempérée'
+                                        : 'Une réponse plus tempérée',
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      color: const Color(0xFF15695E),
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -355,6 +359,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                     children: [
                       Text(
                         'Phrases prêtes à l’emploi',
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),

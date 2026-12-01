@@ -14,6 +14,10 @@ n'importe quel scénario sans avoir à parcourir ou réussir les précédents.
 La recherche porte sur les domaines, les thèmes et les situations, sans tenir
 compte de la casse ni des accents.
 
+L'image de l'accueil est une [photo d'ArtHouse Studio sur Pexels](https://www.pexels.com/photo/aerial-view-of-body-of-water-4628206/),
+utilisée selon la [licence Pexels](https://www.pexels.com/license/). Elle est
+intégrée à l'application et ne nécessite pas de connexion à Pexels.
+
 Chaque scénario réussi rapporte un point au maximum, même après plusieurs
 essais. Les réponses tempérées et les phrases prêtes à l'emploi peuvent être
 ajoutées ou retirées des favoris. Le score et les favoris sont conservés

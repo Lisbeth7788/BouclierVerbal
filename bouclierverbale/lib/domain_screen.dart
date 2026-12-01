@@ -35,7 +35,7 @@ class DomainScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Icon(
                           domain.icon,
@@ -45,6 +45,7 @@ class DomainScreen extends StatelessWidget {
                         const SizedBox(height: 12),
                         Text(
                           domain.title,
+                          textAlign: TextAlign.center,
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
@@ -52,6 +53,7 @@ class DomainScreen extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           domain.description,
+                          textAlign: TextAlign.center,
                           style: theme.textTheme.bodyLarge,
                         ),
                       ],
@@ -62,6 +64,7 @@ class DomainScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Choisir un thème',
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),

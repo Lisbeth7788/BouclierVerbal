@@ -35,11 +35,12 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = ThemeData.light(useMaterial3: true).textTheme;
     final scheme = ColorScheme.fromSeed(
       seedColor: const Color(0xFF15695E),
       primary: const Color(0xFF15695E),
       secondary: const Color(0xFF25766E),
-      surface: const Color(0xFFEDF8F5),
+      surface: const Color(0xFFFAFCFB),
     );
     return MaterialApp(
       title: 'Bouclier Verbal',
@@ -47,11 +48,28 @@ class _MyAppState extends State<MyApp> {
       theme: ThemeData(
         colorScheme: scheme,
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFEDF8F5),
+        textTheme: textTheme.copyWith(
+          headlineSmall: textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            height: 1.2,
+          ),
+          titleLarge: textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            height: 1.25,
+          ),
+          titleMedium: textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            height: 1.3,
+          ),
+          bodyLarge: textTheme.bodyLarge?.copyWith(height: 1.45),
+          bodyMedium: textTheme.bodyMedium?.copyWith(height: 1.45),
+          bodySmall: textTheme.bodySmall?.copyWith(height: 1.4),
+        ),
+        scaffoldBackgroundColor: const Color(0xFFFAFCFB),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFEDF8F5),
+          backgroundColor: Color(0xFFFAFCFB),
           foregroundColor: Color(0xFF203A35),
-          centerTitle: false,
+          centerTitle: true,
           titleTextStyle: TextStyle(
             color: Color(0xFF203A35),
             fontSize: 20,

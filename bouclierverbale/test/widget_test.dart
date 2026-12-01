@@ -665,6 +665,10 @@ void main() {
       final favorites = find.text('Mes favoris');
       final notes = find.text('Mes confidences');
       final domainsHeading = find.text('Choisir un domaine');
+      expect(tester.widget<Text>(hero).textAlign, TextAlign.center);
+      expect(tester.widget<Text>(space).textAlign, TextAlign.center);
+      expect(tester.widget<Text>(domainsHeading).textAlign, TextAlign.center);
+      expect(find.textContaining('Un point par scénario'), findsNothing);
       expect(tester.getBottomLeft(title).dy, lessThan(tester.getTopLeft(hero).dy));
       expect(tester.getBottomLeft(hero).dy, lessThan(tester.getTopLeft(space).dy));
       expect(tester.getBottomLeft(space).dy, lessThan(tester.getTopLeft(progress).dy));

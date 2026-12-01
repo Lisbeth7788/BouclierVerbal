@@ -31,7 +31,11 @@ class InformationScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Text('Votre sécurité d’abord', style: theme.textTheme.titleLarge),
+              Text(
+                'Votre sécurité d’abord',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge,
+              ),
               const SizedBox(height: 8),
               const Text(
                 'Les scénarios sont des exercices, pas des conseils adaptés '
@@ -74,6 +78,7 @@ class InformationScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 'Données et confidentialité',
+                textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
@@ -103,6 +108,7 @@ class InformationScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 'Conditions d’utilisation',
+                textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
@@ -113,7 +119,11 @@ class InformationScreen extends StatelessWidget {
                 'd’urgence. Chacun peut choisir de ne pas répondre.',
               ),
               const SizedBox(height: 20),
-              Text('Mentions légales', style: theme.textTheme.titleLarge),
+              Text(
+                'Mentions légales',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge,
+              ),
               const SizedBox(height: 8),
               const Text(
                 'Projet personnel destiné à la France. Contact : '
