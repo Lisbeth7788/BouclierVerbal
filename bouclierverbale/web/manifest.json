@@ -1,12 +1,11 @@
 {
-    "name": "bouclierverbale",
-    "short_name": "bouclierverbale",
+    "name": "Bouclier Verbal",
+    "short_name": "Bouclier Verbal",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F8F6FC",
+    "theme_color": "#5146A5",
+    "description": "Des scénarios pour s’entraîner à répondre aux critiques avec calme et assurance.",
     "prefer_related_applications": false,
     "icons": [
         {

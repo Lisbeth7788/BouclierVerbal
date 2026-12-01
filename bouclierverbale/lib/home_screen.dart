@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'adaptive_columns.dart';
 import 'domain_screen.dart';
 import 'favorites_screen.dart';
+import 'information_screen.dart';
 import 'progress.dart';
 import 'scenarios.dart';
+import 'search_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.progress});
@@ -34,6 +36,26 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Rechercher un scénario',
+            icon: const Icon(Icons.search),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => SearchScreen(progress: progress),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Aide et informations',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => const InformationScreen(),
+              ),
+            ),
+          ),
+        ],
       ),
       body: Center(
         child: ConstrainedBox(

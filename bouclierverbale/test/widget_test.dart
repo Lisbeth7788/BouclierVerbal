@@ -241,6 +241,62 @@ void main() {
     expect(find.text('Score : 0 / 200'), findsOneWidget);
   });
 
+  testWidgets('Recherche sans accents et ouverture du scénario correspondant', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MyApp(store: MemoryStore()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Rechercher un scénario'));
+    await tester.pumpAndSettle();
+    final search = find.byType(TextField);
+    await tester.enterText(search, '   ');
+    await tester.pumpAndSettle();
+    expect(find.text('Saisissez un mot-clé pour commencer.'), findsOneWidget);
+    await tester.enterText(search, 'professionnel REUNION');
+    await tester.pumpAndSettle();
+    final scenario = domains.first.modules[1].scenarios[1];
+    expect(find.text(scenario.situation), findsOneWidget);
+    await tester.tap(find.text(scenario.situation));
+    await tester.pumpAndSettle();
+    expect(find.text('Scénario 2 sur 10'), findsOneWidget);
+    expect(find.text(scenario.situation), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.enterText(search, 'motintrouvablexyz');
+    await tester.pumpAndSettle();
+    expect(find.text('Aucun scénario trouvé.'), findsOneWidget);
+  });
+
+  testWidgets('La rubrique aide présente les ressources et limites légales', (
+    tester,
+  ) async {
+    await tester.pumpWidget(MyApp(store: MemoryStore()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Aide et informations'));
+    await tester.pumpAndSettle();
+    expect(find.text('Votre sécurité d’abord'), findsOneWidget);
+    expect(find.textContaining('le 112'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Mentions légales'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Mentions légales'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Informations à compléter avant'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.textContaining('Informations à compléter avant'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Accès direct au scénario 6 sans compléter les précédents', (
     tester,
   ) async {

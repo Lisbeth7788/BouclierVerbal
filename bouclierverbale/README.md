@@ -11,12 +11,19 @@ Pour passer au scénario suivant, choisissez une réponse, sélectionnez
 « Valider ma réponse », puis « Scénario suivant » sous l'explication.
 Le sélecteur « Accéder directement à un scénario » permet aussi de choisir
 n'importe quel scénario sans avoir à parcourir ou réussir les précédents.
+La recherche porte sur les domaines, les thèmes et les situations, sans tenir
+compte de la casse ni des accents.
 
 Chaque scénario réussi rapporte un point au maximum, même après plusieurs
 essais. Les réponses tempérées et les phrases prêtes à l'emploi peuvent être
 ajoutées ou retirées des favoris. Le score et les favoris sont conservés
 localement sur l'appareil ou dans le navigateur, sans synchronisation entre
 appareils. Effacer les données de l'application ou du navigateur les supprime.
+La page « Aide et informations » présente des ressources françaises
+officielles et décrit les données locales. Les mentions légales et conditions
+sont provisoires : compléter les informations de l'éditeur et de l'hébergeur,
+puis les faire vérifier avant publication. Vérifier également les traitements
+de l'hébergeur et tout service tiers ou traceur effectivement ajouté.
 
 ## Lancer et vérifier
 
@@ -49,3 +56,5 @@ transférées automatiquement.
   dans le module. La position dans un module n'est pas enregistrée.
 - `lib/progress.dart` gère la persistance locale du score et des favoris ;
   `lib/favorites_screen.dart` affiche les éléments enregistrés.
+- `lib/search_screen.dart` permet de rechercher et d'ouvrir un scénario ;
+  `lib/information_screen.dart` présente l'aide et les informations légales.

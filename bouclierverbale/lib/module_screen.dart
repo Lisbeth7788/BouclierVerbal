@@ -2,14 +2,21 @@ import 'package:flutter/material.dart';
 
 import 'adaptive_columns.dart';
 import 'favorite_button.dart';
+import 'information_screen.dart';
 import 'progress.dart';
 import 'scenarios.dart';
 
 class ModuleScreen extends StatefulWidget {
-  const ModuleScreen({super.key, required this.module, required this.progress});
+  const ModuleScreen({
+    super.key,
+    required this.module,
+    required this.progress,
+    this.initialScenarioIndex = 0,
+  }) : assert(initialScenarioIndex >= 0);
 
   final TrainingModule module;
   final ProgressController progress;
+  final int initialScenarioIndex;
 
   @override
   State<ModuleScreen> createState() => _ModuleScreenState();
@@ -17,9 +24,15 @@ class ModuleScreen extends StatefulWidget {
 
 class _ModuleScreenState extends State<ModuleScreen> {
   final ScrollController _scrollController = ScrollController();
-  int scenarioIndex = 0;
+  late int scenarioIndex;
   int? selectedIndex;
   bool validated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    scenarioIndex = widget.initialScenarioIndex;
+  }
 
   @override
   void dispose() {
@@ -61,7 +74,20 @@ class _ModuleScreenState extends State<ModuleScreen> {
     final module = widget.module;
     final scenario = module.scenarios[scenarioIndex];
     return Scaffold(
-      appBar: AppBar(title: Text(module.title)),
+      appBar: AppBar(
+        title: Text(module.title),
+        actions: [
+          IconButton(
+            tooltip: 'Aide et informations',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => const InformationScreen(),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1100),
