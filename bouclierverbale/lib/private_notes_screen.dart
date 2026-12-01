@@ -3,6 +3,14 @@ import 'package:flutter/material.dart';
 import 'progress.dart';
 import 'scenarios.dart';
 
+String _formatDate(DateTime? date) {
+  if (date == null) return 'Date inconnue';
+  final local = date.toLocal();
+  String twoDigits(int value) => value.toString().padLeft(2, '0');
+  return '${twoDigits(local.day)}/${twoDigits(local.month)}/${local.year} '
+      'à ${twoDigits(local.hour)}:${twoDigits(local.minute)}';
+}
+
 class PrivateNotesScreen extends StatelessWidget {
   const PrivateNotesScreen({super.key, required this.progress});
 
@@ -20,14 +28,21 @@ class PrivateNotesScreen extends StatelessWidget {
             builder: (context, child) {
               final items = <Widget>[];
               for (final domain in domains) {
+                final themes = <Widget>[];
+                var domainCount = 0;
                 for (final module in domain.modules) {
+                  final notes = <Widget>[];
                   final themeId = 'theme:${module.id}';
                   if (progress.noteFor(themeId) != null) {
-                    items.add(
+                    notes.add(
                       Card(
                         child: ListTile(
                           title: Text('Bilan du thème : ${module.title}'),
-                          subtitle: Text(domain.title),
+                          subtitle: Text(
+                            progress.noteDateFor(themeId) == null
+                                ? 'Date inconnue'
+                                : 'Enregistrée le ${_formatDate(progress.noteDateFor(themeId))}',
+                          ),
                           trailing: const Icon(Icons.edit_outlined),
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
@@ -42,14 +57,22 @@ class PrivateNotesScreen extends StatelessWidget {
                       ),
                     );
                   }
-                  for (final scenario in module.scenarios) {
+                  for (
+                    var index = 0;
+                    index < module.scenarios.length;
+                    index++
+                  ) {
+                    final scenario = module.scenarios[index];
                     final noteId = 'scenario:${scenario.id}';
                     if (progress.noteFor(noteId) != null) {
-                      items.add(
+                      notes.add(
                         Card(
                           child: ListTile(
                             title: Text(scenario.situation),
-                            subtitle: Text('${domain.title} · ${module.title}'),
+                            subtitle: Text(
+                              'Scénario ${index + 1} · '
+                              '${progress.noteDateFor(noteId) == null ? 'Date inconnue' : 'Enregistrée le ${_formatDate(progress.noteDateFor(noteId))}'}',
+                            ),
                             trailing: const Icon(Icons.edit_outlined),
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
@@ -65,26 +88,112 @@ class PrivateNotesScreen extends StatelessWidget {
                       );
                     }
                   }
+                  for (final entry in progress.journalFor(module.id).reversed) {
+                    notes.add(
+                      Card(
+                        child: ListTile(
+                          title: Text(entry.subject),
+                          subtitle: Text(
+                            'Créée le ${_formatDate(entry.createdAt)}'
+                            '${entry.updatedAt != entry.createdAt ? '\nModifiée le ${_formatDate(entry.updatedAt)}' : ''}',
+                          ),
+                          trailing: const Icon(Icons.edit_outlined),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (context) => PrivateNoteEditor.journal(
+                                progress: progress,
+                                module: module,
+                                entry: entry,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  domainCount += notes.length;
+                  themes.add(
+                    ExpansionTile(
+                      key: PageStorageKey('notes-theme:${module.id}'),
+                      initiallyExpanded: notes.isNotEmpty,
+                      title: Text(module.title),
+                      subtitle: Text(
+                        '${notes.length} confidence${notes.length == 1 ? '' : 's'}',
+                      ),
+                      childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      children: [
+                        ...notes,
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: progress.busy
+                                ? null
+                                : () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (context) =>
+                                          PrivateNoteEditor.journal(
+                                            progress: progress,
+                                            module: module,
+                                          ),
+                                    ),
+                                  ),
+                            icon: const Icon(Icons.add),
+                            label: const Text('Nouvelle confidence'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
                 }
+                items.add(
+                  Card(
+                    child: ExpansionTile(
+                      key: PageStorageKey('notes-domain:${domain.title}'),
+                      initiallyExpanded: domainCount > 0,
+                      title: Text(domain.title),
+                      subtitle: Text(
+                        '$domainCount confidence${domainCount == 1 ? '' : 's'}',
+                      ),
+                      children: themes,
+                    ),
+                  ),
+                );
               }
               return ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  const Text(
-                    'Vos confidences restent sur cet appareil ou dans ce '
-                    'navigateur. Elles ne sont pas chiffrées : toute personne '
-                    'qui y a accès peut les lire. Évitez les détails que vous '
-                    'ne souhaitez pas conserver ici. Effacer les données du '
-                    'site ou de l’application peut les supprimer.',
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Vos confidences sur cet appareil',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Vos confidences restent sur cet appareil ou dans ce '
+                            'navigateur. Elles ne sont pas chiffrées : toute personne '
+                            'qui y a accès peut les lire. Évitez les détails que vous '
+                            'ne souhaitez pas conserver ici. Effacer les données du '
+                            'site ou de l’application peut les supprimer. Les sujets '
+                            'sont visibles dans la liste des confidences.',
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 16),
-                  if (items.isEmpty)
-                    const Text(
-                      'Aucune confidence enregistrée. Après avoir validé '
-                      'un scénario, vous pouvez écrire si vous le souhaitez.',
-                    )
-                  else
-                    ...items,
+                  const Text(
+                    'Choisissez un domaine, puis un thème pour écrire ou '
+                    'retrouver vos confidences.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  ...items,
                 ],
               );
             },
@@ -101,11 +210,22 @@ class PrivateNoteEditor extends StatefulWidget {
     required this.progress,
     required this.noteId,
     required this.subject,
-  });
+  }) : module = null,
+       entry = null;
+
+  const PrivateNoteEditor.journal({
+    super.key,
+    required this.progress,
+    required this.module,
+    this.entry,
+  }) : noteId = null,
+       subject = null;
 
   final ProgressController progress;
-  final String noteId;
-  final String subject;
+  final String? noteId;
+  final String? subject;
+  final TrainingModule? module;
+  final JournalEntry? entry;
 
   @override
   State<PrivateNoteEditor> createState() => _PrivateNoteEditorState();
@@ -113,16 +233,26 @@ class PrivateNoteEditor extends StatefulWidget {
 
 class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
   late final TextEditingController textController;
+  TextEditingController? subjectController;
   late String savedText;
+  late String savedSubject;
+  JournalEntry? currentEntry;
   bool allowLeave = false;
   bool confirming = false;
 
   @override
   void initState() {
     super.initState();
-    savedText = widget.progress.noteFor(widget.noteId) ?? '';
+    currentEntry = widget.entry;
+    savedText = currentEntry?.text ??
+        (widget.noteId == null ? '' : widget.progress.noteFor(widget.noteId!) ?? '');
+    savedSubject = currentEntry?.subject ?? '';
     textController = TextEditingController(text: savedText);
     textController.addListener(_onChanged);
+    if (widget.module != null) {
+      subjectController = TextEditingController(text: savedSubject);
+      subjectController!.addListener(_onChanged);
+    }
   }
 
   void _onChanged() => setState(() {});
@@ -131,6 +261,8 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
   void dispose() {
     textController.removeListener(_onChanged);
     textController.dispose();
+    subjectController?.removeListener(_onChanged);
+    subjectController?.dispose();
     super.dispose();
   }
 
@@ -157,13 +289,38 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
 
   Future<void> _save() async {
     final text = textController.text;
+    final subject = subjectController?.text.trim();
     try {
-      await widget.progress.saveNote(widget.noteId, text);
+      if (widget.module != null) {
+        if (currentEntry == null) {
+          currentEntry = await widget.progress.createJournalEntry(
+            moduleId: widget.module!.id,
+            subject: subject!,
+            text: text,
+          );
+        } else {
+          await widget.progress.updateJournalEntry(
+            id: currentEntry!.id,
+            subject: subject!,
+            text: text,
+          );
+        }
+      } else {
+        await widget.progress.saveNote(widget.noteId!, text);
+      }
       if (!mounted) return;
-      setState(() => savedText = text);
+      setState(() {
+        savedText = text;
+        savedSubject = subject ?? '';
+      });
+      if (subjectController != null && subjectController!.text != savedSubject) {
+        subjectController!.text = savedSubject;
+      }
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Confidence enregistrée sur cet appareil.')),
+        const SnackBar(
+          content: Text('Confidence enregistrée sur cet appareil.'),
+        ),
       );
     } catch (error) {
       if (!mounted) return;
@@ -186,14 +343,20 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
     }
     if (!mounted) return;
     try {
-      await widget.progress.deleteNote(widget.noteId);
+      if (widget.module != null) {
+        await widget.progress.deleteJournalEntry(currentEntry!.id);
+      } else {
+        await widget.progress.deleteNote(widget.noteId!);
+      }
       if (!mounted) return;
       savedText = '';
+      savedSubject = '';
+      currentEntry = null;
       textController.clear();
+      subjectController?.clear();
       ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Confidence supprimée.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Confidence supprimée.')));
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).clearSnackBars();
@@ -223,7 +386,8 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final dirty = textController.text != savedText;
+    final dirty = textController.text != savedText ||
+        (subjectController != null && subjectController!.text != savedSubject);
     return AnimatedBuilder(
       animation: widget.progress,
       builder: (context, child) => PopScope(
@@ -239,7 +403,7 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
               child: ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  Text(widget.subject),
+                  Text(widget.subject ?? 'Thème : ${widget.module!.title}'),
                   const SizedBox(height: 16),
                   const Text(
                     'Cet espace est facultatif. Votre texte reste local, '
@@ -253,6 +417,20 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
                     'personne de confiance ou les secours.',
                   ),
                   const SizedBox(height: 20),
+                  if (subjectController != null) ...[
+                    TextField(
+                      controller: subjectController,
+                      maxLength: 120,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      enabled: !widget.progress.busy,
+                      decoration: const InputDecoration(
+                        labelText: 'Sujet de la confidence',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   TextField(
                     controller: textController,
                     minLines: 5,
@@ -269,8 +447,11 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
                   ),
                   const SizedBox(height: 12),
                   FilledButton(
-                    onPressed: !widget.progress.busy &&
+                    onPressed:
+                        !widget.progress.busy &&
                             dirty &&
+                            (subjectController == null ||
+                                subjectController!.text.trim().isNotEmpty) &&
                             textController.text.trim().isNotEmpty
                         ? _save
                         : null,

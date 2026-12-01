@@ -16,68 +16,6 @@ class FavoritesScreen extends StatelessWidget {
       body: AnimatedBuilder(
         animation: progress,
         builder: (context, child) {
-          final favorites = <Widget>[];
-          for (final domain in domains) {
-            for (final module in domain.modules) {
-              for (final scenario in module.scenarios) {
-                final id = scenarioFavoriteId(scenario);
-                if (progress.isFavorite(id)) {
-                  favorites.add(
-                    Card(
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(16),
-                        title: Text(scenario.temperedOption.text),
-                        subtitle: Text(
-                          '${domain.title} · ${module.title} · Réponse de scénario',
-                        ),
-                        trailing: FavoriteButton(progress: progress, id: id),
-                      ),
-                    ),
-                  );
-                }
-              }
-              for (final phrase in module.phrases) {
-                final id = phraseFavoriteId(phrase);
-                if (progress.isFavorite(id)) {
-                  favorites.add(
-                    Card(
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(16),
-                        title: Text(phrase.text),
-                        subtitle: Text(
-                          '${domain.title} · ${module.title} · Phrase prête à l’emploi',
-                        ),
-                        trailing: FavoriteButton(progress: progress, id: id),
-                      ),
-                    ),
-                  );
-                }
-              }
-            }
-          }
-          if (favorites.isEmpty) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.favorite_rounded,
-                      size: 56,
-                      color: Color(0xFF25766E),
-                    ),
-                    SizedBox(height: 20),
-                    Text(
-                      'Aucun favori pour le moment. Ajoutez une réponse ou une '
-                      'phrase depuis un module.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1100),
@@ -92,17 +30,119 @@ class FavoritesScreen extends StatelessWidget {
                       ? 2
                       : 1;
                   final cardWidth = (width - gap * (columns - 1)) / columns;
+                  final sections = <Widget>[];
+                  for (final domain in domains) {
+                    final themes = <Widget>[];
+                    for (final module in domain.modules) {
+                      final favorites = <Widget>[];
+                      for (final scenario in module.scenarios) {
+                        final id = scenarioFavoriteId(scenario);
+                        if (progress.isFavorite(id)) {
+                          favorites.add(
+                            Card(
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.all(16),
+                                title: Text(scenario.temperedOption.text),
+                                subtitle: Text(
+                                  'Réponse de scénario\n${scenario.situation}',
+                                ),
+                                trailing: FavoriteButton(progress: progress, id: id),
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                      for (final phrase in module.phrases) {
+                        final id = phraseFavoriteId(phrase);
+                        if (progress.isFavorite(id)) {
+                          favorites.add(
+                            Card(
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.all(16),
+                                title: Text(phrase.text),
+                                subtitle: const Text('Phrase prête à l’emploi'),
+                                trailing: FavoriteButton(progress: progress, id: id),
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                      if (favorites.isNotEmpty) {
+                        themes.addAll([
+                          const SizedBox(height: 12),
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              module.title,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: gap,
+                            runSpacing: 4,
+                            children: [
+                              for (final favorite in favorites)
+                                SizedBox(width: cardWidth, child: favorite),
+                            ],
+                          ),
+                        ]);
+                      }
+                    }
+                    if (themes.isNotEmpty) {
+                      sections.addAll([
+                        const SizedBox(height: 24),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            domain.title,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                        ...themes,
+                      ]);
+                    }
+                  }
+                  if (sections.isEmpty) {
+                    return Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.favorite_rounded,
+                              size: 56,
+                              color: Color(0xFF25766E),
+                            ),
+                            const SizedBox(height: 20),
+                            Text(
+                              'Aucun favori pour le moment',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Ajoutez une réponse ou une phrase depuis un thème '
+                              'pour la retrouver ici.',
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
                   return ListView(
                     padding: const EdgeInsets.all(padding),
                     children: [
-                      Wrap(
-                        spacing: gap,
-                        runSpacing: 4,
-                        children: [
-                          for (final favorite in favorites)
-                            SizedBox(width: cardWidth, child: favorite),
-                        ],
+                      const Text(
+                        'Vos réponses et phrases enregistrées, classées '
+                        'par domaine et par thème.',
+                        textAlign: TextAlign.center,
                       ),
+                      ...sections,
                     ],
                   );
                 },

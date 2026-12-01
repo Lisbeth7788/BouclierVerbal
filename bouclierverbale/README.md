@@ -23,6 +23,11 @@ essais. Les réponses tempérées et les phrases prêtes à l'emploi peuvent êt
 ajoutées ou retirées des favoris. Le score et les favoris sont conservés
 localement sur l'appareil ou dans le navigateur, sans synchronisation entre
 appareils. Effacer les données de l'application ou du navigateur les supprime.
+Les favoris et les confidences sont regroupés par domaine et par thème.
+Dans « Mes confidences », chaque thème permet d'ajouter plusieurs confidences
+avec un sujet et une date de création. La date de modification apparaît après
+une modification. Les anciennes confidences restent accessibles : leur date
+est indiquée comme inconnue si elle n'a pas été enregistrée.
 Après chaque réponse validée, un espace facultatif permet d'écrire une
 confidence ; après le dernier scénario, un bilan du thème est aussi proposé.
 L'accueil « Mes confidences » permet de les retrouver, modifier et supprimer.
@@ -30,6 +35,7 @@ Elles restent stockées localement avec la progression et ne sont pas envoyées
 par l'application. Elles ne sont pas chiffrées : une personne ayant accès à
 l'appareil ou au navigateur peut les lire, et les sauvegardes de l'appareil
 peuvent les inclure. Effacer les données locales peut les supprimer.
+Les sujets des nouvelles confidences sont visibles dans leur liste.
 La page « Aide et informations » présente des ressources françaises
 officielles et décrit les données locales. Les mentions légales et conditions
 sont provisoires : compléter les informations de l'éditeur et de l'hébergeur,

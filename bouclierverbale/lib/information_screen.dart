@@ -91,8 +91,9 @@ class InformationScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Les confidences ne sont pas transmises à l’administrateur '
-                'par l’application et ne sont pas chiffrées. Une personne '
+                'Les confidences, leurs sujets et leurs dates ne sont pas '
+                'transmis à l’administrateur '
+                'par l’application et ne sont pas chiffrés. Une personne '
                 'ayant accès à l’appareil ou au navigateur peut les lire. '
                 'Les sauvegardes de votre appareil peuvent aussi les inclure. '
                 'Vous pouvez les modifier ou les supprimer dans Mes confidences.',

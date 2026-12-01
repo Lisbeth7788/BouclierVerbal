@@ -21,6 +21,63 @@ class LocalProgressStore implements ProgressStore {
   Future<void> write(String value) => _preferences.setString(_key, value);
 }
 
+class JournalEntry {
+  const JournalEntry({
+    required this.id,
+    required this.moduleId,
+    required this.subject,
+    required this.text,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String moduleId;
+  final String subject;
+  final String text;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  factory JournalEntry.fromJson(Object? value) {
+    if (value is! Map<String, dynamic> ||
+        value['id'] is! String ||
+        value['moduleId'] is! String ||
+        value['subject'] is! String ||
+        value['text'] is! String ||
+        value['createdAt'] is! String ||
+        value['updatedAt'] is! String) {
+      throw const FormatException('Confidence invalide');
+    }
+    final createdAt = DateTime.tryParse(value['createdAt'] as String);
+    final updatedAt = DateTime.tryParse(value['updatedAt'] as String);
+    if ((value['id'] as String).isEmpty ||
+        (value['moduleId'] as String).isEmpty ||
+        (value['subject'] as String).trim().isEmpty ||
+        (value['text'] as String).trim().isEmpty ||
+        createdAt == null ||
+        updatedAt == null) {
+      throw const FormatException('Confidence invalide');
+    }
+    return JournalEntry(
+      id: value['id'] as String,
+      moduleId: value['moduleId'] as String,
+      subject: value['subject'] as String,
+      text: value['text'] as String,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
+  }
+
+  Map<String, String> toJson() => {
+    'id': id,
+    'moduleId': moduleId,
+    'subject': subject,
+    'text': text,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+}
+
 class ProgressController extends ChangeNotifier {
   ProgressController(this._store);
 
@@ -28,6 +85,8 @@ class ProgressController extends ChangeNotifier {
   Set<String> _completed = {};
   Set<String> _favorites = {};
   Map<String, String> _notes = {};
+  Map<String, DateTime> _noteDates = {};
+  List<JournalEntry> _journal = [];
   bool _busy = false;
   bool _disposed = false;
 
@@ -35,6 +94,9 @@ class ProgressController extends ChangeNotifier {
   bool isCompleted(String id) => _completed.contains(id);
   bool isFavorite(String id) => _favorites.contains(id);
   String? noteFor(String id) => _notes[id];
+  DateTime? noteDateFor(String id) => _noteDates[id];
+  List<JournalEntry> journalFor(String moduleId) =>
+      List.unmodifiable(_journal.where((entry) => entry.moduleId == moduleId));
   int get score => modules
       .expand((module) => module.scenarios)
       .where((scenario) => isCompleted(scenario.id))
@@ -55,60 +117,158 @@ class ProgressController extends ChangeNotifier {
                 !(decoded['notes'] as Map).entries.every(
                   (entry) => entry.key is String && entry.value is String,
                 ))) ||
+        (decoded.containsKey('noteDates') &&
+            (decoded['noteDates'] is! Map ||
+                !(decoded['noteDates'] as Map).entries.every(
+                  (entry) =>
+                      entry.key is String &&
+                      entry.value is String &&
+                      DateTime.tryParse(entry.value as String) != null,
+                ))) ||
+        (decoded.containsKey('journal') && decoded['journal'] is! List) ||
         !(decoded['completed'] as List).every((item) => item is String) ||
         !(decoded['favorites'] as List).every((item) => item is String)) {
       throw const FormatException('Données de progression invalides');
     }
+    final notes = decoded.containsKey('notes')
+        ? Map<String, String>.from(decoded['notes'] as Map)
+        : <String, String>{};
+    final noteDates = <String, DateTime>{};
+    if (decoded.containsKey('noteDates')) {
+      for (final entry in (decoded['noteDates'] as Map).entries) {
+        noteDates[entry.key as String] = DateTime.parse(entry.value as String);
+      }
+    }
+    final journal = decoded.containsKey('journal')
+        ? (decoded['journal'] as List).map(JournalEntry.fromJson).toList()
+        : <JournalEntry>[];
+    if (journal.map((entry) => entry.id).toSet().length != journal.length ||
+        noteDates.keys.any((id) => !notes.containsKey(id))) {
+      throw const FormatException('Données de confidences invalides');
+    }
     _completed = (decoded['completed'] as List).cast<String>().toSet();
     _favorites = (decoded['favorites'] as List).cast<String>().toSet();
-    _notes = decoded.containsKey('notes')
-        ? Map<String, String>.from(decoded['notes'] as Map)
-        : {};
+    _notes = notes;
+    _noteDates = noteDates;
+    _journal = journal;
     if (!_disposed) notifyListeners();
   }
 
   Future<void> complete(String scenarioId) async {
     if (_completed.contains(scenarioId)) return;
-    await _save({..._completed, scenarioId}, _favorites, _notes);
+    await _save(completed: {..._completed, scenarioId});
   }
 
   Future<void> toggleFavorite(String id) async {
     final favorites = {..._favorites};
     if (!favorites.remove(id)) favorites.add(id);
-    await _save(_completed, favorites, _notes);
+    await _save(favorites: favorites);
   }
 
   Future<void> saveNote(String scenarioId, String text) async {
     if (text.trim().isEmpty) {
       throw ArgumentError('La confidence ne peut pas être vide.');
     }
-    await _save(_completed, _favorites, {..._notes, scenarioId: text});
+    await _save(
+      notes: {..._notes, scenarioId: text},
+      noteDates: {..._noteDates, scenarioId: DateTime.now().toUtc()},
+    );
   }
 
   Future<void> deleteNote(String scenarioId) async {
     final notes = {..._notes}..remove(scenarioId);
-    await _save(_completed, _favorites, notes);
+    final noteDates = {..._noteDates}..remove(scenarioId);
+    await _save(notes: notes, noteDates: noteDates);
   }
 
-  Future<void> _save(
-    Set<String> completed,
-    Set<String> favorites,
-    Map<String, String> notes,
-  ) async {
+  Future<JournalEntry> createJournalEntry({
+    required String moduleId,
+    required String subject,
+    required String text,
+  }) async {
+    if (moduleId.isEmpty || subject.trim().isEmpty || text.trim().isEmpty) {
+      throw ArgumentError('Le thème, le sujet et le texte sont nécessaires.');
+    }
+    final now = DateTime.now().toUtc();
+    var id = now.microsecondsSinceEpoch.toString();
+    var suffix = 0;
+    while (_journal.any((entry) => entry.id == id)) {
+      id = '${now.microsecondsSinceEpoch}-${++suffix}';
+    }
+    final entry = JournalEntry(
+      id: id,
+      moduleId: moduleId,
+      subject: subject.trim(),
+      text: text,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await _save(journal: [..._journal, entry]);
+    return entry;
+  }
+
+  Future<void> updateJournalEntry({
+    required String id,
+    required String subject,
+    required String text,
+  }) async {
+    if (subject.trim().isEmpty || text.trim().isEmpty) {
+      throw ArgumentError('Le sujet et le texte sont nécessaires.');
+    }
+    final index = _journal.indexWhere((entry) => entry.id == id);
+    if (index < 0) throw StateError('Confidence introuvable.');
+    final old = _journal[index];
+    final journal = [..._journal];
+    journal[index] = JournalEntry(
+      id: old.id,
+      moduleId: old.moduleId,
+      subject: subject.trim(),
+      text: text,
+      createdAt: old.createdAt,
+      updatedAt: DateTime.now().toUtc(),
+    );
+    await _save(journal: journal);
+  }
+
+  Future<void> deleteJournalEntry(String id) async {
+    if (!_journal.any((entry) => entry.id == id)) {
+      throw StateError('Confidence introuvable.');
+    }
+    await _save(journal: _journal.where((entry) => entry.id != id).toList());
+  }
+
+  Future<void> _save({
+    Set<String>? completed,
+    Set<String>? favorites,
+    Map<String, String>? notes,
+    Map<String, DateTime>? noteDates,
+    List<JournalEntry>? journal,
+  }) async {
     if (_busy) throw StateError('Une sauvegarde est déjà en cours.');
+    final nextCompleted = completed ?? _completed;
+    final nextFavorites = favorites ?? _favorites;
+    final nextNotes = notes ?? _notes;
+    final nextNoteDates = noteDates ?? _noteDates;
+    final nextJournal = journal ?? _journal;
     _busy = true;
     if (!_disposed) notifyListeners();
     try {
       await _store.write(
         jsonEncode({
-          'completed': completed.toList(),
-          'favorites': favorites.toList(),
-          'notes': notes,
+          'completed': nextCompleted.toList(),
+          'favorites': nextFavorites.toList(),
+          'notes': nextNotes,
+          'noteDates': nextNoteDates.map(
+            (id, date) => MapEntry(id, date.toUtc().toIso8601String()),
+          ),
+          'journal': nextJournal.map((entry) => entry.toJson()).toList(),
         }),
       );
-      _completed = completed;
-      _favorites = favorites;
-      _notes = notes;
+      _completed = nextCompleted;
+      _favorites = nextFavorites;
+      _notes = nextNotes;
+      _noteDates = nextNoteDates;
+      _journal = nextJournal;
     } finally {
       _busy = false;
       if (!_disposed) notifyListeners();

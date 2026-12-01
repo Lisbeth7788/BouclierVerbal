@@ -175,6 +175,85 @@ void main() {
     },
   );
 
+  test('Plusieurs confidences datées restent indépendantes', () async {
+    final module = modules.first;
+    final scenario = module.scenarios.first;
+    final store = MemoryStore()
+      ..value = jsonEncode({
+        'completed': [scenario.id],
+        'favorites': [scenarioFavoriteId(scenario)],
+        'notes': {'scenario:${scenario.id}': 'Ancienne confidence'},
+      });
+    final progress = ProgressController(store);
+    await progress.load();
+    expect(progress.noteDateFor('scenario:${scenario.id}'), isNull);
+    final first = await progress.createJournalEntry(
+      moduleId: module.id,
+      subject: 'Premier sujet',
+      text: 'Premier texte',
+    );
+    final second = await progress.createJournalEntry(
+      moduleId: module.id,
+      subject: 'Autre sujet',
+      text: 'Autre texte',
+    );
+    expect(first.id, isNot(second.id));
+    await progress.updateJournalEntry(
+      id: first.id,
+      subject: 'Sujet modifié',
+      text: 'Texte modifié',
+    );
+    await progress.saveNote('scenario:${scenario.id}', 'Ancienne modifiée');
+    final restored = ProgressController(store);
+    await restored.load();
+    final entries = restored.journalFor(module.id);
+    expect(entries, hasLength(2));
+    expect(entries.first.subject, 'Sujet modifié');
+    expect(entries.first.createdAt, first.createdAt);
+    expect(entries.first.updatedAt.isBefore(first.createdAt), isFalse);
+    expect(entries.last.text, 'Autre texte');
+    expect(restored.noteDateFor('scenario:${scenario.id}'), isNotNull);
+    expect(restored.score, 1);
+    expect(restored.isFavorite(scenarioFavoriteId(scenario)), isTrue);
+    store.failWrites = true;
+    await expectLater(restored.deleteJournalEntry(first.id), throwsStateError);
+    expect(restored.journalFor(module.id), hasLength(2));
+    store.failWrites = false;
+    await restored.deleteJournalEntry(first.id);
+    final reloaded = ProgressController(store);
+    await reloaded.load();
+    expect(reloaded.journalFor(module.id).single.id, second.id);
+    expect(reloaded.noteFor('scenario:${scenario.id}'), 'Ancienne modifiée');
+    progress.dispose();
+    restored.dispose();
+    reloaded.dispose();
+  });
+
+  test(
+    'Des confidences mal datées ne sont pas chargées silencieusement',
+    () async {
+      final store = MemoryStore()
+        ..value = jsonEncode({
+          'completed': <String>[],
+          'favorites': <String>[],
+          'journal': [
+            {
+              'id': '1',
+              'moduleId': modules.first.id,
+              'subject': 'Sujet',
+              'text': 'Texte',
+              'createdAt': 'date invalide',
+              'updatedAt': '2026-01-01T10:00:00Z',
+            },
+          ],
+        });
+      final progress = ProgressController(store);
+      await expectLater(progress.load(), throwsFormatException);
+      expect(store.writes, 0);
+      progress.dispose();
+    },
+  );
+
   testWidgets(
     'Confidence facultative : écrire, retrouver, modifier et supprimer',
     (tester) async {
@@ -297,6 +376,171 @@ void main() {
       find.text('Bilan du thème : ${modules.first.title}'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Les favoris sont regroupés et les groupes vides disparaissent', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final firstDomain = domains.first;
+    final secondDomain = domains[1];
+    final firstModule = firstDomain.modules.first;
+    final otherModule = firstDomain.modules[1];
+    final secondModule = secondDomain.modules.first;
+    final scenario = firstModule.scenarios.first;
+    final phrase = secondModule.phrases.first;
+    final store = MemoryStore()
+      ..value = jsonEncode({
+        'completed': <String>[],
+        'favorites': [
+          scenarioFavoriteId(scenario),
+          phraseFavoriteId(otherModule.phrases.first),
+          phraseFavoriteId(phrase),
+        ],
+      });
+
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mes favoris'));
+    await tester.pumpAndSettle();
+    expect(find.text(firstDomain.title), findsOneWidget);
+    expect(find.text(firstModule.title), findsOneWidget);
+    expect(find.text(otherModule.title), findsOneWidget);
+    expect(find.text(secondDomain.title), findsOneWidget);
+    expect(find.text(secondModule.title), findsOneWidget);
+    expect(find.textContaining(scenario.situation), findsOneWidget);
+    final tile = find.ancestor(
+      of: find.text(phrase.text),
+      matching: find.byType(ListTile),
+    );
+    await tester.tap(
+      find.descendant(
+        of: tile,
+        matching: find.byTooltip('Retirer des favoris'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(secondDomain.title), findsNothing);
+    expect(find.text(secondModule.title), findsNothing);
+    expect(find.text(scenario.temperedOption.text), findsOneWidget);
+  });
+
+  testWidgets('Les confidences sont regroupées sans exposer leur texte', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final firstDomain = domains.first;
+    final secondDomain = domains[1];
+    final firstModule = firstDomain.modules.first;
+    final secondModule = secondDomain.modules.first;
+    final firstScenario = firstModule.scenarios.first;
+    final secondScenario = secondModule.scenarios.first;
+    final store = MemoryStore()
+      ..value = jsonEncode({
+        'completed': <String>[],
+        'favorites': <String>[],
+        'notes': {
+          'scenario:${firstScenario.id}': 'Texte privé à ne pas afficher',
+          'theme:${firstModule.id}': 'Bilan privé',
+          'scenario:${secondScenario.id}': 'Autre texte privé',
+        },
+      });
+
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mes confidences'));
+    await tester.pumpAndSettle();
+    expect(find.text(firstDomain.title), findsOneWidget);
+    expect(find.text(firstModule.title), findsOneWidget);
+    expect(find.text(secondDomain.title), findsOneWidget);
+    expect(find.text(secondModule.title), findsOneWidget);
+    expect(find.text('Bilan du thème : ${firstModule.title}'), findsOneWidget);
+    expect(find.textContaining('Date inconnue'), findsNWidgets(3));
+    expect(find.text('Texte privé à ne pas afficher'), findsNothing);
+    expect(find.text('Bilan privé'), findsNothing);
+    await tester.tap(find.text(secondScenario.situation));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Autre texte privé',
+    );
+    await tester.tap(find.text('Supprimer cette confidence'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer').last);
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text(secondDomain.title), findsOneWidget);
+    expect(find.text(secondScenario.situation), findsNothing);
+    expect(find.text(firstScenario.situation), findsOneWidget);
+  });
+
+  testWidgets('Créer, dater, modifier et supprimer plusieurs confidences', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = MemoryStore();
+    final domain = domains.first;
+    final module = domain.modules.first;
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mes confidences'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(domain.title));
+    await tester.pumpAndSettle();
+    expect(find.text(domain.modules[1].title), findsOneWidget);
+    await tester.tap(find.text(module.title));
+    await tester.pumpAndSettle();
+    for (final subject in ['Premier sujet', 'Deuxième sujet']) {
+      await tester.tap(find.text('Nouvelle confidence'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, subject);
+      await tester.enterText(find.byType(TextField).last, 'Texte $subject');
+      await tester.pump();
+      await tester.tap(find.text('Enregistrer sur cet appareil'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Premier sujet'), findsOneWidget);
+    expect(find.text('Deuxième sujet'), findsOneWidget);
+    expect(find.textContaining('Créée le '), findsNWidgets(2));
+    expect(find.text('Texte Premier sujet'), findsNothing);
+    await tester.tap(find.text('Premier sujet'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Sujet modifié');
+    await tester.enterText(find.byType(TextField).last, 'Texte modifié');
+    await tester.pump();
+    await tester.tap(find.text('Enregistrer sur cet appareil'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Sujet modifié'), findsOneWidget);
+    expect(find.textContaining('Modifiée le '), findsOneWidget);
+    await tester.tap(find.text('Deuxième sujet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer cette confidence'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer').last);
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Deuxième sujet'), findsNothing);
+    await tester.pumpWidget(MyApp(key: UniqueKey(), store: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mes confidences'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sujet modifié'), findsOneWidget);
+    expect(find.text('Deuxième sujet'), findsNothing);
   });
 
   testWidgets(
@@ -530,14 +774,12 @@ void main() {
     expect(find.text('Score : 2 / 200'), findsOneWidget);
     await tester.tap(find.text('Mes favoris'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Numérique · Commentaires agressifs · Réponse de scénario'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Famille · Commentaires personnels · Phrase prête à l’emploi'),
-      findsOneWidget,
-    );
+    expect(find.text('Numérique'), findsOneWidget);
+    expect(find.text('Commentaires agressifs'), findsOneWidget);
+    expect(find.textContaining('Réponse de scénario'), findsOneWidget);
+    expect(find.text('Famille'), findsOneWidget);
+    expect(find.text('Commentaires personnels'), findsOneWidget);
+    expect(find.text('Phrase prête à l’emploi'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
@@ -669,16 +911,40 @@ void main() {
       expect(tester.widget<Text>(space).textAlign, TextAlign.center);
       expect(tester.widget<Text>(domainsHeading).textAlign, TextAlign.center);
       expect(find.textContaining('Un point par scénario'), findsNothing);
-      expect(tester.getBottomLeft(title).dy, lessThan(tester.getTopLeft(hero).dy));
-      expect(tester.getBottomLeft(hero).dy, lessThan(tester.getTopLeft(space).dy));
-      expect(tester.getBottomLeft(space).dy, lessThan(tester.getTopLeft(progress).dy));
-      expect(tester.getBottomLeft(space).dy, lessThan(tester.getTopLeft(favorites).dy));
-      expect(tester.getBottomLeft(favorites).dy, lessThan(tester.getTopLeft(notes).dy));
-      expect(tester.getBottomLeft(notes).dy, lessThan(tester.getTopLeft(domainsHeading).dy));
+      expect(
+        tester.getBottomLeft(title).dy,
+        lessThan(tester.getTopLeft(hero).dy),
+      );
+      expect(
+        tester.getBottomLeft(hero).dy,
+        lessThan(tester.getTopLeft(space).dy),
+      );
+      expect(
+        tester.getBottomLeft(space).dy,
+        lessThan(tester.getTopLeft(progress).dy),
+      );
+      expect(
+        tester.getBottomLeft(space).dy,
+        lessThan(tester.getTopLeft(favorites).dy),
+      );
+      expect(
+        tester.getBottomLeft(favorites).dy,
+        lessThan(tester.getTopLeft(notes).dy),
+      );
+      expect(
+        tester.getBottomLeft(notes).dy,
+        lessThan(tester.getTopLeft(domainsHeading).dy),
+      );
       if (size.width < 560) {
-        expect(tester.getBottomLeft(progress).dy, lessThan(tester.getTopLeft(favorites).dy));
+        expect(
+          tester.getBottomLeft(progress).dy,
+          lessThan(tester.getTopLeft(favorites).dy),
+        );
       } else {
-        expect(tester.getTopLeft(favorites).dx, greaterThan(tester.getTopLeft(progress).dx));
+        expect(
+          tester.getTopLeft(favorites).dx,
+          greaterThan(tester.getTopLeft(progress).dx),
+        );
       }
       expect(tester.takeException(), isNull);
     }
