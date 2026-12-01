@@ -138,6 +138,167 @@ void main() {
     progress.dispose();
   });
 
+  test(
+    'Les confidences persistent et préservent les anciennes données',
+    () async {
+      final scenario = modules.first.scenarios.first;
+      final noteId = 'scenario:${scenario.id}';
+      final store = MemoryStore()
+        ..value = jsonEncode({
+          'completed': [scenario.id],
+          'favorites': [scenarioFavoriteId(scenario)],
+        });
+      final progress = ProgressController(store);
+      await progress.load();
+      await progress.saveNote(noteId, 'Première confidence');
+      await progress.saveNote(noteId, 'Confidence modifiée');
+      await progress.saveNote('theme:${modules.first.id}', 'Bilan');
+      final restored = ProgressController(store);
+      await restored.load();
+      expect(restored.noteFor(noteId), 'Confidence modifiée');
+      expect(restored.score, 1);
+      expect(restored.isFavorite(scenarioFavoriteId(scenario)), isTrue);
+      store.failWrites = true;
+      await expectLater(restored.deleteNote(noteId), throwsStateError);
+      expect(restored.noteFor(noteId), 'Confidence modifiée');
+      await expectLater(restored.saveNote(noteId, '   '), throwsArgumentError);
+      store.failWrites = false;
+      await restored.deleteNote(noteId);
+      final reloaded = ProgressController(store);
+      await reloaded.load();
+      expect(reloaded.noteFor(noteId), isNull);
+      expect(reloaded.noteFor('theme:${modules.first.id}'), 'Bilan');
+      expect(reloaded.score, 1);
+      progress.dispose();
+      restored.dispose();
+      reloaded.dispose();
+    },
+  );
+
+  testWidgets(
+    'Confidence facultative : écrire, retrouver, modifier et supprimer',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = MemoryStore();
+      await tester.pumpWidget(MyApp(store: store));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Professionnel'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Critiques et retours'));
+      await tester.pumpAndSettle();
+      expect(find.text('Écrire une confidence (facultatif)'), findsNothing);
+      final scenario = modules.first.scenarios.first;
+      await tester.tap(find.text(scenario.options.first.text));
+      await tester.pump();
+      await tester.tap(find.text('Valider ma réponse'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.text('Écrire une confidence (facultatif)'),
+      );
+      await tester.tap(find.text('Écrire une confidence (facultatif)'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Mon ressenti');
+      await tester.pump();
+      await tester.tap(find.text('Enregistrer sur cet appareil'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(MyApp(key: UniqueKey(), store: store));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mes confidences'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(scenario.situation));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Mon ressenti',
+      );
+      await tester.enterText(find.byType(TextField), 'Ressenti modifié');
+      await tester.pump();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Quitter sans enregistrer ?'), findsOneWidget);
+      await tester.tap(find.text('Annuler'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Enregistrer sur cet appareil'));
+      await tester.pumpAndSettle();
+      store.failWrites = true;
+      await tester.tap(find.text('Supprimer cette confidence'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Supprimer').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Impossible de supprimer la confidence. Réessayez.'),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Ressenti modifié',
+      );
+      store.failWrites = false;
+      await tester.tap(find.text('Supprimer cette confidence'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Supprimer').last);
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text(scenario.situation), findsNothing);
+    },
+  );
+
+  testWidgets('Un bilan distinct est proposé au dernier scénario', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MyApp(store: MemoryStore()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Professionnel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Critiques et retours'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scénario 10').last);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.text(modules.first.scenarios.last.options.first.text),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Valider ma réponse'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.text('Écrire un bilan du thème (facultatif)'),
+    );
+    await tester.tap(find.text('Écrire un bilan du thème (facultatif)'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Mon bilan');
+    await tester.pump();
+    await tester.tap(find.text('Enregistrer sur cet appareil'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mes confidences'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Bilan du thème : ${modules.first.title}'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets(
     'Validation, score et favoris survivent à une nouvelle ouverture',
     (tester) async {

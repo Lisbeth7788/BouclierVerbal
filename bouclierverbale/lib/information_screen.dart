@@ -78,15 +78,25 @@ class InformationScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                'L’application enregistre votre score et vos favoris sur '
+                'L’application enregistre votre score, vos favoris et, si '
+                'vous le choisissez, vos confidences sur '
                 'votre appareil ou dans votre navigateur. Elle ne synchronise '
                 'pas ces données entre appareils et ne les envoie pas à un '
                 'compte utilisateur. La recherche reste dans l’application.',
               ),
               const SizedBox(height: 8),
               const Text(
+                'Les confidences ne sont pas transmises à l’administrateur '
+                'par l’application et ne sont pas chiffrées. Une personne '
+                'ayant accès à l’appareil ou au navigateur peut les lire. '
+                'Les sauvegardes de votre appareil peuvent aussi les inclure. '
+                'Vous pouvez les modifier ou les supprimer dans Mes confidences.',
+              ),
+              const SizedBox(height: 8),
+              const Text(
                 'Sur le Web, ces données dépendent de l’adresse et du port. '
-                'Effacer les données du site peut supprimer votre progression. '
+                'Effacer les données du site ou de l’application peut supprimer '
+                'votre progression et vos confidences. '
                 'Les liens externes et l’hébergeur peuvent traiter des données '
                 'de connexion selon leurs propres pratiques.',
               ),

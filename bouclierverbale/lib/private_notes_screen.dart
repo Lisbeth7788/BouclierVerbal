@@ -21,8 +21,30 @@ class PrivateNotesScreen extends StatelessWidget {
               final items = <Widget>[];
               for (final domain in domains) {
                 for (final module in domain.modules) {
+                  final themeId = 'theme:${module.id}';
+                  if (progress.noteFor(themeId) != null) {
+                    items.add(
+                      Card(
+                        child: ListTile(
+                          title: Text('Bilan du thème : ${module.title}'),
+                          subtitle: Text(domain.title),
+                          trailing: const Icon(Icons.edit_outlined),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (context) => PrivateNoteEditor(
+                                progress: progress,
+                                noteId: themeId,
+                                subject: 'Bilan du thème : ${module.title}',
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
                   for (final scenario in module.scenarios) {
-                    if (progress.noteFor(scenario.id) != null) {
+                    final noteId = 'scenario:${scenario.id}';
+                    if (progress.noteFor(noteId) != null) {
                       items.add(
                         Card(
                           child: ListTile(
@@ -33,7 +55,8 @@ class PrivateNotesScreen extends StatelessWidget {
                               MaterialPageRoute<void>(
                                 builder: (context) => PrivateNoteEditor(
                                   progress: progress,
-                                  scenario: scenario,
+                                  noteId: noteId,
+                                  subject: scenario.situation,
                                 ),
                               ),
                             ),
@@ -51,7 +74,8 @@ class PrivateNotesScreen extends StatelessWidget {
                     'Vos confidences restent sur cet appareil ou dans ce '
                     'navigateur. Elles ne sont pas chiffrées : toute personne '
                     'qui y a accès peut les lire. Évitez les détails que vous '
-                    'ne souhaitez pas conserver ici.',
+                    'ne souhaitez pas conserver ici. Effacer les données du '
+                    'site ou de l’application peut les supprimer.',
                   ),
                   const SizedBox(height: 16),
                   if (items.isEmpty)
@@ -75,11 +99,13 @@ class PrivateNoteEditor extends StatefulWidget {
   const PrivateNoteEditor({
     super.key,
     required this.progress,
-    required this.scenario,
+    required this.noteId,
+    required this.subject,
   });
 
   final ProgressController progress;
-  final Scenario scenario;
+  final String noteId;
+  final String subject;
 
   @override
   State<PrivateNoteEditor> createState() => _PrivateNoteEditorState();
@@ -94,7 +120,7 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
   @override
   void initState() {
     super.initState();
-    savedText = widget.progress.noteFor(widget.scenario.id) ?? '';
+    savedText = widget.progress.noteFor(widget.noteId) ?? '';
     textController = TextEditingController(text: savedText);
     textController.addListener(_onChanged);
   }
@@ -130,15 +156,18 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
   }
 
   Future<void> _save() async {
+    final text = textController.text;
     try {
-      await widget.progress.saveNote(widget.scenario.id, textController.text);
+      await widget.progress.saveNote(widget.noteId, text);
       if (!mounted) return;
-      setState(() => savedText = textController.text);
+      setState(() => savedText = text);
+      ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Confidence enregistrée sur cet appareil.')),
       );
     } catch (error) {
       if (!mounted) return;
+      ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Impossible d’enregistrer la confidence. Réessayez.'),
@@ -155,18 +184,19 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
     )) {
       return;
     }
+    if (!mounted) return;
     try {
-      await widget.progress.deleteNote(widget.scenario.id);
+      await widget.progress.deleteNote(widget.noteId);
       if (!mounted) return;
-      setState(() {
-        savedText = '';
-        textController.clear();
-      });
+      savedText = '';
+      textController.clear();
+      ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Confidence supprimée.')),
       );
     } catch (error) {
       if (!mounted) return;
+      ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Impossible de supprimer la confidence. Réessayez.'),
@@ -209,7 +239,7 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
               child: ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  Text(widget.scenario.situation),
+                  Text(widget.subject),
                   const SizedBox(height: 16),
                   const Text(
                     'Cet espace est facultatif. Votre texte reste local, '
@@ -228,6 +258,8 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
                     minLines: 5,
                     maxLines: 12,
                     maxLength: 10000,
+                    autocorrect: false,
+                    enableSuggestions: false,
                     enabled: !widget.progress.busy,
                     decoration: const InputDecoration(
                       labelText: 'Ce que je souhaite écrire',

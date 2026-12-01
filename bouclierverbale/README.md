@@ -19,11 +19,25 @@ essais. Les réponses tempérées et les phrases prêtes à l'emploi peuvent êt
 ajoutées ou retirées des favoris. Le score et les favoris sont conservés
 localement sur l'appareil ou dans le navigateur, sans synchronisation entre
 appareils. Effacer les données de l'application ou du navigateur les supprime.
+Après chaque réponse validée, un espace facultatif permet d'écrire une
+confidence ; après le dernier scénario, un bilan du thème est aussi proposé.
+L'accueil « Mes confidences » permet de les retrouver, modifier et supprimer.
+Elles restent stockées localement avec la progression et ne sont pas envoyées
+par l'application. Elles ne sont pas chiffrées : une personne ayant accès à
+l'appareil ou au navigateur peut les lire, et les sauvegardes de l'appareil
+peuvent les inclure. Effacer les données locales peut les supprimer.
 La page « Aide et informations » présente des ressources françaises
 officielles et décrit les données locales. Les mentions légales et conditions
 sont provisoires : compléter les informations de l'éditeur et de l'hébergeur,
 puis les faire vérifier avant publication. Vérifier également les traitements
 de l'hébergeur et tout service tiers ou traceur effectivement ajouté.
+
+## Publication du code
+
+Le dépôt GitHub est public. Les consignes pour publier les modifications à la
+fin d'une demande figurent dans [AGENTS.md](../AGENTS.md) ; elles s'appliquent
+aux agents qui les prennent en charge et ne constituent pas une synchronisation
+permanente. Ne jamais publier de secrets ni de confidences.
 
 ## Lancer et vérifier
 
@@ -54,7 +68,9 @@ transférées automatiquement.
   affiche les thèmes de chaque domaine.
 - `lib/module_screen.dart` gère la sélection, la validation et la progression
   dans le module. La position dans un module n'est pas enregistrée.
-- `lib/progress.dart` gère la persistance locale du score et des favoris ;
+- `lib/progress.dart` gère la persistance locale du score, des favoris et
+  des confidences ; `lib/private_notes_screen.dart` gère leur consultation,
+  modification et suppression ;
   `lib/favorites_screen.dart` affiche les éléments enregistrés.
 - `lib/search_screen.dart` permet de rechercher et d'ouvrir un scénario ;
   `lib/information_screen.dart` présente l'aide et les informations légales.

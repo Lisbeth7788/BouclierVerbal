@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'adaptive_columns.dart';
 import 'favorite_button.dart';
 import 'information_screen.dart';
+import 'private_notes_screen.dart';
 import 'progress.dart';
 import 'scenarios.dart';
 
@@ -294,6 +295,38 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             ),
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          onPressed: widget.progress.busy
+                              ? null
+                              : () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (context) => PrivateNoteEditor(
+                                      progress: widget.progress,
+                                      noteId: 'scenario:${scenario.id}',
+                                      subject: scenario.situation,
+                                    ),
+                                  ),
+                                ),
+                          icon: const Icon(Icons.edit_note),
+                          label: const Text('Écrire une confidence (facultatif)'),
+                        ),
+                        if (scenarioIndex + 1 == module.scenarios.length)
+                          OutlinedButton.icon(
+                            onPressed: widget.progress.busy
+                                ? null
+                                : () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (context) => PrivateNoteEditor(
+                                        progress: widget.progress,
+                                        noteId: 'theme:${module.id}',
+                                        subject: 'Bilan du thème : ${module.title}',
+                                      ),
+                                    ),
+                                  ),
+                            icon: const Icon(Icons.book_outlined),
+                            label: const Text('Écrire un bilan du thème (facultatif)'),
+                          ),
                         const SizedBox(height: 12),
                         if (scenarioIndex + 1 < module.scenarios.length)
                           FilledButton(

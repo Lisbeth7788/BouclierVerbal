@@ -4,6 +4,7 @@ import 'adaptive_columns.dart';
 import 'domain_screen.dart';
 import 'favorites_screen.dart';
 import 'information_screen.dart';
+import 'private_notes_screen.dart';
 import 'progress.dart';
 import 'scenarios.dart';
 import 'search_screen.dart';
@@ -167,6 +168,25 @@ class HomeScreen extends StatelessWidget {
                             MaterialPageRoute<void>(
                               builder: (context) =>
                                   FavoritesScreen(progress: progress),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Card(
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                          ),
+                          leading: const Icon(Icons.book_outlined),
+                          title: const Text(
+                            'Mes confidences',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          trailing: const Icon(Icons.arrow_forward_rounded),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (context) =>
+                                  PrivateNotesScreen(progress: progress),
                             ),
                           ),
                         ),
