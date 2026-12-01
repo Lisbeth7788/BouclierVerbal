@@ -76,7 +76,7 @@ class HomeScreen extends StatelessWidget {
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF413A88), Color(0xFF7652A5)],
+                        colors: [Color(0xFF352A7B), Color(0xFF8A3E82)],
                       ),
                       borderRadius: BorderRadius.circular(24),
                     ),
@@ -116,6 +116,7 @@ class HomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Card(
+                        color: const Color(0xFFCEE7DA),
                         child: Padding(
                           padding: const EdgeInsets.all(14),
                           child: Column(
@@ -151,6 +152,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                       Card(
+                        color: const Color(0xFFF4D1DD),
                         child: ListTile(
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
@@ -173,6 +175,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                       Card(
+                        color: const Color(0xFFE5CEF0),
                         child: ListTile(
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
@@ -218,6 +221,12 @@ class HomeScreen extends StatelessWidget {
                         : 1;
                     Widget domainCard(int index) {
                       return Card(
+                        color: const [
+                          Color(0xFFF5D8CD),
+                          Color(0xFFD8E1F7),
+                          Color(0xFFD2E7D7),
+                          Color(0xFFF0D3E5),
+                        ][index % 4],
                         child: ListTile(
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -226,15 +235,17 @@ class HomeScreen extends StatelessWidget {
                           leading: _IconBadge(
                             icon: domains[index].icon,
                             background: const [
-                              Color(0xFFEAE7FF),
-                              Color(0xFFFFE8EE),
-                              Color(0xFFE0F4EF),
-                            ][index % 3],
+                              Color(0xFFE7B7AA),
+                              Color(0xFFB8C8EC),
+                              Color(0xFFA9D4BC),
+                              Color(0xFFDDB1CF),
+                            ][index % 4],
                             color: const [
-                              Color(0xFF5146A5),
-                              Color(0xFFB34366),
-                              Color(0xFF267263),
-                            ][index % 3],
+                              Color(0xFF773B35),
+                              Color(0xFF39477E),
+                              Color(0xFF205D47),
+                              Color(0xFF713762),
+                            ][index % 4],
                           ),
                           title: Text(
                             domains[index].title,

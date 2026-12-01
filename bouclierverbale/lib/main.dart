@@ -39,7 +39,7 @@ class _MyAppState extends State<MyApp> {
       seedColor: const Color(0xFF5146A5),
       primary: const Color(0xFF5146A5),
       secondary: const Color(0xFFB34366),
-      surface: const Color(0xFFFFFBFF),
+      surface: const Color(0xFFF4E4F0),
     );
     return MaterialApp(
       title: 'Bouclier Verbal',
@@ -47,9 +47,9 @@ class _MyAppState extends State<MyApp> {
       theme: ThemeData(
         colorScheme: scheme,
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF8F6FC),
+        scaffoldBackgroundColor: const Color(0xFFE2D6F1),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFF8F6FC),
+          backgroundColor: Color(0xFFE2D6F1),
           foregroundColor: Color(0xFF292343),
           centerTitle: false,
           titleTextStyle: TextStyle(
@@ -60,13 +60,17 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
         cardTheme: CardThemeData(
-          color: Colors.white,
+          color: const Color(0xFFF4E4F0),
           elevation: 0,
           margin: const EdgeInsets.symmetric(vertical: 5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFEBE7F4)),
+            side: const BorderSide(color: Color(0xFFCAB4D5)),
           ),
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          filled: true,
+          fillColor: Color(0xFFF7E9E3),
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(

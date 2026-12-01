@@ -31,7 +31,7 @@ class DomainScreen extends StatelessWidget {
                   leading: Container(
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEBE8FA),
+                      color: const Color(0xFFCDBBEA),
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: Column(
@@ -75,7 +75,7 @@ class DomainScreen extends StatelessWidget {
                               vertical: 12,
                             ),
                             leading: CircleAvatar(
-                              backgroundColor: const Color(0xFFEAE7FF),
+                              backgroundColor: const Color(0xFFD1B7DC),
                               foregroundColor: theme.colorScheme.primary,
                               child: Icon(module.icon),
                             ),
