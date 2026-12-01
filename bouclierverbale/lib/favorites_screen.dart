@@ -23,16 +23,10 @@ class FavoritesScreen extends StatelessWidget {
                 builder: (context, constraints) {
                   const padding = 24.0;
                   const gap = 16.0;
-                  final width = constraints.maxWidth - 2 * padding;
-                  final columns =
-                      width >= 760 &&
-                          MediaQuery.textScalerOf(context).scale(1) <= 1.2
-                      ? 2
-                      : 1;
-                  final cardWidth = (width - gap * (columns - 1)) / columns;
                   final sections = <Widget>[];
                   for (final domain in domains) {
                     final themes = <Widget>[];
+                    var domainCount = 0;
                     for (final module in domain.modules) {
                       final favorites = <Widget>[];
                       for (final scenario in module.scenarios) {
@@ -46,7 +40,10 @@ class FavoritesScreen extends StatelessWidget {
                                 subtitle: Text(
                                   'Réponse de scénario\n${scenario.situation}',
                                 ),
-                                trailing: FavoriteButton(progress: progress, id: id),
+                                trailing: FavoriteButton(
+                                  progress: progress,
+                                  id: id,
+                                ),
                               ),
                             ),
                           );
@@ -61,48 +58,76 @@ class FavoritesScreen extends StatelessWidget {
                                 contentPadding: const EdgeInsets.all(16),
                                 title: Text(phrase.text),
                                 subtitle: const Text('Phrase prête à l’emploi'),
-                                trailing: FavoriteButton(progress: progress, id: id),
+                                trailing: FavoriteButton(
+                                  progress: progress,
+                                  id: id,
+                                ),
                               ),
                             ),
                           );
                         }
                       }
                       if (favorites.isNotEmpty) {
-                        themes.addAll([
-                          const SizedBox(height: 12),
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              module.title,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleMedium,
+                        domainCount += favorites.length;
+                        themes.add(
+                          ExpansionTile(
+                            key: PageStorageKey('favorites-theme:${module.id}'),
+                            title: Text(module.title),
+                            subtitle: Text(
+                              '${favorites.length} favori${favorites.length == 1 ? '' : 's'}',
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: gap,
-                            runSpacing: 4,
+                            childrenPadding: const EdgeInsets.fromLTRB(
+                              12,
+                              0,
+                              12,
+                              12,
+                            ),
                             children: [
-                              for (final favorite in favorites)
-                                SizedBox(width: cardWidth, child: favorite),
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final width = constraints.maxWidth;
+                                  final columns =
+                                      width >= 760 &&
+                                          MediaQuery.textScalerOf(context)
+                                                  .scale(1) <=
+                                              1.2
+                                      ? 2
+                                      : 1;
+                                  final cardWidth =
+                                      (width - gap * (columns - 1)) / columns;
+                                  return Wrap(
+                                    spacing: gap,
+                                    runSpacing: 4,
+                                    children: [
+                                      for (final favorite in favorites)
+                                        SizedBox(
+                                          width: cardWidth,
+                                          child: favorite,
+                                        ),
+                                    ],
+                                  );
+                                },
+                              ),
                             ],
                           ),
-                        ]);
+                        );
                       }
                     }
                     if (themes.isNotEmpty) {
-                      sections.addAll([
-                        const SizedBox(height: 24),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            domain.title,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleLarge,
+                      sections.add(
+                        Card(
+                          child: ExpansionTile(
+                            key: PageStorageKey(
+                              'favorites-domain:${domain.title}',
+                            ),
+                            title: Text(domain.title),
+                            subtitle: Text(
+                              '$domainCount favori${domainCount == 1 ? '' : 's'}',
+                            ),
+                            children: themes,
                           ),
                         ),
-                        ...themes,
-                      ]);
+                      );
                     }
                   }
                   if (sections.isEmpty) {
@@ -138,10 +163,11 @@ class FavoritesScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(padding),
                     children: [
                       const Text(
-                        'Vos réponses et phrases enregistrées, classées '
-                        'par domaine et par thème.',
+                        'Choisissez un domaine, puis un thème pour retrouver '
+                        'vos réponses et phrases favorites.',
                         textAlign: TextAlign.center,
                       ),
+                      const SizedBox(height: 12),
                       ...sections,
                     ],
                   );
