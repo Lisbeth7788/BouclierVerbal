@@ -67,9 +67,8 @@ class FavoritesScreen extends StatelessWidget {
                           );
                         }
                       }
-                      if (favorites.isNotEmpty) {
-                        domainCount += favorites.length;
-                        themes.add(
+                      domainCount += favorites.length;
+                      themes.add(
                           ExpansionTile(
                             key: PageStorageKey('favorites-theme:${module.id}'),
                             title: Text(module.title),
@@ -83,7 +82,17 @@ class FavoritesScreen extends StatelessWidget {
                               12,
                             ),
                             children: [
-                              LayoutBuilder(
+                              if (favorites.isEmpty)
+                                const Padding(
+                                  padding: EdgeInsets.all(12),
+                                  child: Text(
+                                    'Aucun favori dans ce thème. Ajoutez une '
+                                    'réponse ou une phrase depuis le thème.',
+                                    textAlign: TextAlign.center,
+                                  ),
+                                )
+                              else
+                                LayoutBuilder(
                                 builder: (context, constraints) {
                                   final width = constraints.maxWidth;
                                   final columns =
@@ -110,11 +119,9 @@ class FavoritesScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                        );
-                      }
+                      );
                     }
-                    if (themes.isNotEmpty) {
-                      sections.add(
+                    sections.add(
                         Card(
                           child: ExpansionTile(
                             key: PageStorageKey(
@@ -127,36 +134,6 @@ class FavoritesScreen extends StatelessWidget {
                             children: themes,
                           ),
                         ),
-                      );
-                    }
-                  }
-                  if (sections.isEmpty) {
-                    return Center(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.favorite_rounded,
-                              size: 56,
-                              color: Color(0xFF25766E),
-                            ),
-                            const SizedBox(height: 20),
-                            Text(
-                              'Aucun favori pour le moment',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Ajoutez une réponse ou une phrase depuis un thème '
-                              'pour la retrouver ici.',
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
                     );
                   }
                   return ListView(
@@ -164,7 +141,8 @@ class FavoritesScreen extends StatelessWidget {
                     children: [
                       const Text(
                         'Choisissez un domaine, puis un thème pour retrouver '
-                        'vos réponses et phrases favorites.',
+                        'vos réponses et phrases favorites. Ajoutez des favoris '
+                        'depuis les thèmes.',
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),

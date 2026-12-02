@@ -25,8 +25,8 @@ localement sur l'appareil ou dans le navigateur, sans synchronisation entre
 appareils. Effacer les données de l'application ou du navigateur les supprime.
 Les favoris et les confidences sont regroupés par domaine et par thème.
 Dans « Mes favoris », ouvrez un domaine puis un thème pour retrouver les
-réponses et phrases enregistrées ; seules les sections contenant des favoris
-sont affichées.
+réponses et phrases enregistrées ; les sections restent visibles même si elles
+ne contiennent pas encore de favoris.
 Dans « Mes confidences », chaque thème permet d'ajouter plusieurs confidences
 avec un sujet et une date de création. La date de modification apparaît après
 une modification. Les anciennes confidences restent accessibles : leur date

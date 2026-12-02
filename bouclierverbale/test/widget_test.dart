@@ -378,69 +378,88 @@ void main() {
     );
   });
 
-  testWidgets('Les favoris sont regroupés et les groupes vides disparaissent', (
+  testWidgets(
+    'Les favoris sont regroupés et les groupes vides restent visibles',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final firstDomain = domains.first;
+      final secondDomain = domains[1];
+      final firstModule = firstDomain.modules.first;
+      final otherModule = firstDomain.modules[1];
+      final secondModule = secondDomain.modules.first;
+      final scenario = firstModule.scenarios.first;
+      final phrase = secondModule.phrases.first;
+      final store = MemoryStore()
+        ..value = jsonEncode({
+          'completed': <String>[],
+          'favorites': [
+            scenarioFavoriteId(scenario),
+            phraseFavoriteId(otherModule.phrases.first),
+            phraseFavoriteId(phrase),
+          ],
+        });
+
+      await tester.pumpWidget(MyApp(store: store));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mes favoris'));
+      await tester.pumpAndSettle();
+      expect(find.text(firstDomain.title), findsOneWidget);
+      expect(find.text('2 favoris'), findsOneWidget);
+      expect(find.text(firstModule.title), findsNothing);
+      await tester.tap(find.text(firstDomain.title));
+      await tester.pumpAndSettle();
+      expect(find.text(firstModule.title), findsOneWidget);
+      expect(find.text(otherModule.title), findsOneWidget);
+      expect(find.text(secondDomain.title), findsOneWidget);
+      await tester.tap(find.text(firstModule.title));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(scenario.situation), findsOneWidget);
+      await tester.tap(find.text(firstModule.title));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(scenario.situation), findsNothing);
+      await tester.tap(find.text(firstModule.title));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(secondDomain.title));
+      await tester.pumpAndSettle();
+      expect(find.text(secondModule.title), findsOneWidget);
+      await tester.tap(find.text(secondModule.title));
+      await tester.pumpAndSettle();
+      final tile = find.ancestor(
+        of: find.text(phrase.text),
+        matching: find.byType(ListTile),
+      );
+      await tester.tap(
+        find.descendant(
+          of: tile,
+          matching: find.byTooltip('Retirer des favoris'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(secondDomain.title), findsOneWidget);
+      expect(find.text(secondModule.title), findsOneWidget);
+      expect(find.text(phrase.text), findsNothing);
+      expect(find.textContaining('Aucun favori dans ce thème'), findsOneWidget);
+      expect(find.text(scenario.temperedOption.text), findsOneWidget);
+    },
+  );
+
+  testWidgets('Les domaines et thèmes restent accessibles sans favori', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1200, 1800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final firstDomain = domains.first;
-    final secondDomain = domains[1];
-    final firstModule = firstDomain.modules.first;
-    final otherModule = firstDomain.modules[1];
-    final secondModule = secondDomain.modules.first;
-    final scenario = firstModule.scenarios.first;
-    final phrase = secondModule.phrases.first;
-    final store = MemoryStore()
-      ..value = jsonEncode({
-        'completed': <String>[],
-        'favorites': [
-          scenarioFavoriteId(scenario),
-          phraseFavoriteId(otherModule.phrases.first),
-          phraseFavoriteId(phrase),
-        ],
-      });
-
-    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpWidget(MyApp(store: MemoryStore()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mes favoris'));
     await tester.pumpAndSettle();
-    expect(find.text(firstDomain.title), findsOneWidget);
-    expect(find.text('2 favoris'), findsOneWidget);
-    expect(find.text(firstModule.title), findsNothing);
-    await tester.tap(find.text(firstDomain.title));
+    expect(find.text(domains.first.title), findsOneWidget);
+    await tester.tap(find.text(domains.first.title));
     await tester.pumpAndSettle();
-    expect(find.text(firstModule.title), findsOneWidget);
-    expect(find.text(otherModule.title), findsOneWidget);
-    expect(find.text(secondDomain.title), findsOneWidget);
-    await tester.tap(find.text(firstModule.title));
+    expect(find.text(modules.first.title), findsOneWidget);
+    await tester.tap(find.text(modules.first.title));
     await tester.pumpAndSettle();
-    expect(find.textContaining(scenario.situation), findsOneWidget);
-    await tester.tap(find.text(firstModule.title));
-    await tester.pumpAndSettle();
-    expect(find.textContaining(scenario.situation), findsNothing);
-    await tester.tap(find.text(firstModule.title));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(secondDomain.title));
-    await tester.pumpAndSettle();
-    expect(find.text(secondModule.title), findsOneWidget);
-    await tester.tap(find.text(secondModule.title));
-    await tester.pumpAndSettle();
-    final tile = find.ancestor(
-      of: find.text(phrase.text),
-      matching: find.byType(ListTile),
-    );
-    await tester.tap(
-      find.descendant(
-        of: tile,
-        matching: find.byTooltip('Retirer des favoris'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text(secondDomain.title), findsNothing);
-    expect(find.text(secondModule.title), findsNothing);
-    expect(find.text(scenario.temperedOption.text), findsOneWidget);
+    expect(find.textContaining('Aucun favori dans ce thème'), findsOneWidget);
   });
 
   testWidgets('Favoris dépliables sur petit écran avec texte agrandi', (
