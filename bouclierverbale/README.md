@@ -74,8 +74,8 @@ transférées automatiquement.
   éléments de même niveau en une riposte plus élaborée, sans limite de niveau ;
   leur état est sauvegardé localement, séparément de la progression.
   `lib/shield_merge_content.dart` génère localement des formulations provisoires
-  à personnaliser. Il n'est pas encore intégré à la navigation de l'application.
-  Placez-le dans une zone défilante si nécessaire.
+  à personnaliser.   Il est accessible depuis l'accueil
+   (« Fusion de parades », `lib/shield_merge_screen.dart`).
 - `lib/scenarios.dart` définit les domaines, les thèmes et leurs contenus. Chaque
   scénario doit avoir exactement trois réponses, dont une seule marquée
   `isTempered`, ainsi qu'une explication. Les identifiants des scénarios et

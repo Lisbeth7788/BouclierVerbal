@@ -35,12 +35,15 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = ThemeData.light(useMaterial3: true).textTheme;
+    final textTheme = ThemeData.dark(useMaterial3: true).textTheme;
     final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF15695E),
-      primary: const Color(0xFF15695E),
-      secondary: const Color(0xFF25766E),
-      surface: const Color(0xFFFAFCFB),
+      seedColor: const Color(0xFF6C5CE7),
+      brightness: Brightness.dark,
+      primary: const Color(0xFFFFC857),
+      onPrimary: const Color(0xFF2B1D00),
+      secondary: const Color(0xFF4DE1C1),
+      surface: const Color(0xFF120E2B),
+      onSurface: const Color(0xFFF4F1FF),
     );
     return MaterialApp(
       title: 'Bouclier Verbal',
@@ -65,40 +68,51 @@ class _MyAppState extends State<MyApp> {
           bodyMedium: textTheme.bodyMedium?.copyWith(height: 1.45),
           bodySmall: textTheme.bodySmall?.copyWith(height: 1.4),
         ),
-        scaffoldBackgroundColor: const Color(0xFFFAFCFB),
+        scaffoldBackgroundColor: const Color(0xFF120E2B),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFFAFCFB),
-          foregroundColor: Color(0xFF203A35),
+          backgroundColor: Color(0xFF120E2B),
+          foregroundColor: Color(0xFFF4F1FF),
           centerTitle: true,
           titleTextStyle: TextStyle(
-            color: Color(0xFF203A35),
+            color: Color(0xFFF4F1FF),
             fontSize: 20,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 0.5,
           ),
         ),
         cardTheme: CardThemeData(
-          color: const Color(0xFFDFF1EB),
+          color: const Color(0xFF241C52),
           elevation: 0,
           margin: const EdgeInsets.symmetric(vertical: 5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFBBDCD2)),
+            side: const BorderSide(color: Color(0xFF5B49C9), width: 2),
           ),
         ),
         inputDecorationTheme: const InputDecorationTheme(
           filled: true,
-          fillColor: Color(0xFFDFF1EB),
+          fillColor: Color(0xFF241C52),
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
             backgroundColor: scheme.primary,
-            foregroundColor: Colors.white,
+            foregroundColor: const Color(0xFF2B1D00),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
             textStyle: const TextStyle(
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w900,
               fontSize: 16,
             ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: const Color(0xFFF4F1FF),
+            backgroundColor: const Color(0xFF241C52),
+            side: const BorderSide(color: Color(0xFF8B7BFF), width: 2),
+            padding: const EdgeInsets.all(14),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),

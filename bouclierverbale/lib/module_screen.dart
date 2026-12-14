@@ -157,14 +157,18 @@ class _ModuleScreenState extends State<ModuleScreen> {
                               module.scenarios.length,
                           semanticsLabel: 'Scénarios réussis',
                           minHeight: 8,
-                          backgroundColor: const Color(0xFFB8DDD2),
+                          backgroundColor: const Color(0xFF3A2F6B),
                         ),
                       ),
                       const SizedBox(height: 24),
                       Container(
                         padding: const EdgeInsets.all(22),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFD2ECE4),
+                          color: const Color(0xFF2A2158),
+                          border: Border.all(
+                            color: const Color(0xFF5B49C9),
+                            width: 2,
+                          ),
                           borderRadius: BorderRadius.circular(22),
                         ),
                         child: Column(
@@ -192,7 +196,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             Text(
                               scenario.situation,
                               style: theme.textTheme.titleLarge?.copyWith(
-                                color: const Color(0xFF203A35),
+                                color: const Color(0xFFF4F1FF),
                                 fontWeight: FontWeight.w700,
                                 height: 1.35,
                               ),
@@ -227,15 +231,15 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             )
                               Card(
                                 color: selectedIndex == index
-                                    ? const Color(0xFFC4E5DC)
-                                    : const Color(0xFFDFF1EB),
+                                    ? const Color(0xFF3B2D80)
+                                    : const Color(0xFF241C52),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18),
                                   side: BorderSide(
                                     color: selectedIndex == index
                                         ? theme.colorScheme.primary
-                                        : const Color(0xFFBBDCD2),
-                                    width: selectedIndex == index ? 1.5 : 1,
+                                        : const Color(0xFF5B49C9),
+                                    width: 2,
                                   ),
                                 ),
                                 child: RadioListTile<int>(
@@ -262,10 +266,13 @@ class _ModuleScreenState extends State<ModuleScreen> {
                         )
                       else ...[
                         Card(
-                          color: const Color(0xFFD2ECE4),
+                          color: const Color(0xFF2A2158),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
-                            side: const BorderSide(color: Color(0xFFB1D7CA)),
+                            side: const BorderSide(
+                              color: Color(0xFF4DE1C1),
+                              width: 2,
+                            ),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(16),
@@ -278,10 +285,11 @@ class _ModuleScreenState extends State<ModuleScreen> {
                                         ? 'Réponse tempérée'
                                         : 'Une réponse plus tempérée',
                                     textAlign: TextAlign.center,
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      color: const Color(0xFF15695E),
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(
+                                          color: const Color(0xFF4DE1C1),
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -378,7 +386,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             ),
                             leading: const Icon(
                               Icons.format_quote_rounded,
-                              color: Color(0xFF25766E),
+                              color: Color(0xFF4DE1C1),
                             ),
                             title: Text(phrase.text),
                             trailing: FavoriteButton(

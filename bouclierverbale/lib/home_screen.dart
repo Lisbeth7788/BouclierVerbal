@@ -8,6 +8,7 @@ import 'private_notes_screen.dart';
 import 'progress.dart';
 import 'scenarios.dart';
 import 'search_screen.dart';
+import 'shield_merge_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.progress});
@@ -26,7 +27,7 @@ class HomeScreen extends StatelessWidget {
         title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.shield_rounded, color: Color(0xFF15695E)),
+            Icon(Icons.shield_rounded, color: Color(0xFFFFC857)),
             SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -72,15 +73,19 @@ class HomeScreen extends StatelessWidget {
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFF155E57), Color(0xFF2C8176)],
+                      colors: [Color(0xFF3B2D80), Color(0xFF7B3FE4)],
                     ),
                     image: const DecorationImage(
                       image: AssetImage('assets/ocean-pexels-4628206.jpg'),
                       fit: BoxFit.cover,
                       colorFilter: ColorFilter.mode(
-                        Color(0xB2003934),
+                        Color(0xCC1A1040),
                         BlendMode.srcOver,
                       ),
+                    ),
+                    border: Border.all(
+                      color: const Color(0xFFFFC857),
+                      width: 2,
                     ),
                     borderRadius: BorderRadius.circular(24),
                   ),
@@ -91,7 +96,7 @@ class HomeScreen extends StatelessWidget {
                         'UN PAS À LA FOIS',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: const Color(0xFFD5F2E9),
+                          color: const Color(0xFFFFC857),
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.1,
                         ),
@@ -112,7 +117,7 @@ class HomeScreen extends StatelessWidget {
                         'Chaque petit pas compte.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: const Color(0xFFE3F7F1),
+                          color: const Color(0xFFEDE8FF),
                           height: 1.4,
                         ),
                       ),
@@ -125,7 +130,7 @@ class HomeScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF203A35),
+                    color: const Color(0xFFF4F1FF),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -158,7 +163,7 @@ class HomeScreen extends StatelessWidget {
                             child: LinearProgressIndicator(
                               value: progress.score / total,
                               minHeight: 8,
-                              backgroundColor: const Color(0xFFB8DDD2),
+                              backgroundColor: const Color(0xFF3A2F6B),
                             ),
                           ),
                         ],
@@ -175,7 +180,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                           leading: const Icon(
                             Icons.favorite_rounded,
-                            color: Color(0xFF25766E),
+                            color: Color(0xFFFF6B8B),
                           ),
                           title: const Text(
                             'Mes favoris',
@@ -209,6 +214,24 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                       ),
+                      Card(
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                          ),
+                          leading: const Icon(Icons.merge_type_rounded),
+                          title: const Text(
+                            'Fusion de parades',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          trailing: const Icon(Icons.arrow_forward_rounded),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (context) => const ShieldMergeScreen(),
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -218,7 +241,7 @@ class HomeScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF203A35),
+                    color: const Color(0xFFF4F1FF),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -245,8 +268,8 @@ class HomeScreen extends StatelessWidget {
                           ),
                           leading: _IconBadge(
                             icon: domains[index].icon,
-                            background: const Color(0xFFC4E5DC),
-                            color: const Color(0xFF15695E),
+                            background: const Color(0xFF3B2D80),
+                            color: const Color(0xFFFFC857),
                           ),
                           title: Text(
                             domains[index].title,
