@@ -9,6 +9,7 @@ import 'private_notes_screen.dart';
 import 'progress.dart';
 import 'scenarios.dart';
 import 'search_screen.dart';
+import 'shield_merge_game.dart';
 import 'shield_merge_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -54,7 +55,12 @@ class HomeScreen extends StatelessWidget {
             icon: const Icon(Icons.info_outline),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (context) => const InformationScreen(),
+                builder: (context) => InformationScreen(
+                  onEraseAll: () async {
+                    await progress.eraseAll();
+                    await LocalShieldMergeStore().write('[]');
+                  },
+                ),
               ),
             ),
           ),

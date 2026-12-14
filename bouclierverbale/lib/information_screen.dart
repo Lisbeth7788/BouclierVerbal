@@ -2,7 +2,45 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class InformationScreen extends StatelessWidget {
-  const InformationScreen({super.key});
+  const InformationScreen({super.key, this.onEraseAll});
+
+  final Future<void> Function()? onEraseAll;
+
+  Future<void> _confirmErase(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tout effacer ?'),
+        content: const Text(
+          'Votre score, vos favoris, vos confidences et vos boucliers '
+          'fusionnés seront supprimés de cet appareil. Cette action est '
+          'définitive.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Tout effacer'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await onEraseAll!();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Toutes vos données ont été effacées.')),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Impossible d’effacer les données.')),
+      );
+    }
+  }
 
   Future<void> _openLink(BuildContext context, String address) async {
     try {
@@ -106,6 +144,15 @@ class InformationScreen extends StatelessWidget {
                 'Les liens externes et l’hébergeur peuvent traiter des données '
                 'de connexion selon leurs propres pratiques.',
               ),
+              if (onEraseAll != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: OutlinedButton.icon(
+                    onPressed: () => _confirmErase(context),
+                    icon: const Icon(Icons.delete_forever_outlined),
+                    label: const Text('Tout effacer'),
+                  ),
+                ),
               const SizedBox(height: 20),
               Text(
                 'Conditions d’utilisation',

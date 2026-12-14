@@ -286,6 +286,36 @@ class ProgressController extends ChangeNotifier {
     await _save(journal: _journal.where((entry) => entry.id != id).toList());
   }
 
+  Future<void> eraseAll() async {
+    if (_busy) throw StateError('Une sauvegarde est déjà en cours.');
+    _busy = true;
+    if (!_disposed) notifyListeners();
+    try {
+      await _store.write(
+        jsonEncode({
+          'completed': <String>[],
+          'favorites': <String>[],
+          'notes': <String, String>{},
+          'noteDates': <String, String>{},
+          'journal': <Object>[],
+          'dailyBonus': 0,
+        }),
+      );
+      _completed = {};
+      _favorites = {};
+      _notes = {};
+      _noteDates = {};
+      _journal = [];
+      _dailyKey = null;
+      _dailyWins = 0;
+      _dailyBonus = 0;
+      _shield = 100;
+    } finally {
+      _busy = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
   Future<void> _save({
     Set<String>? completed,
     Set<String>? favorites,
