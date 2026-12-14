@@ -52,6 +52,11 @@ fin d'une demande figurent dans [AGENTS.md](../AGENTS.md) ; elles s'appliquent
 aux agents qui les prennent en charge et ne constituent pas une synchronisation
 permanente. Ne jamais publier de secrets ni de confidences.
 
+Le code est publié sous [licence MIT](../LICENSE). Le verrouillage par code
+(Aide et informations) demande un code à l'ouverture et au retour dans
+l'application ; il décourage un accès occasionnel mais ne chiffre pas les
+données. « Tout effacer » supprime aussi les données et le code.
+
 ## Lancer et vérifier
 
 ```sh

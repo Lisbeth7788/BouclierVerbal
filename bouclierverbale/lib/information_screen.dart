@@ -1,13 +1,122 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'app_lock.dart';
+
+class _PinDialog extends StatefulWidget {
+  const _PinDialog();
+
+  @override
+  State<_PinDialog> createState() => _PinDialogState();
+}
+
+class _PinDialogState extends State<_PinDialog> {
+  final _pin = TextEditingController();
+  final _confirm = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _pin.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!AppLockController.isValidPin(_pin.text)) {
+      setState(() => _error = 'Le code doit contenir de 4 à 8 chiffres.');
+    } else if (_pin.text != _confirm.text) {
+      setState(() => _error = 'Les deux codes sont différents.');
+    } else {
+      Navigator.of(context).pop(_pin.text);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Choisir un code'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _pin,
+            autofocus: true,
+            obscureText: true,
+            maxLength: 8,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Code (4 à 8 chiffres)',
+              counterText: '',
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _confirm,
+            obscureText: true,
+            maxLength: 8,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: 'Confirmer le code',
+              counterText: '',
+              errorText: _error,
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Annuler'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('Enregistrer')),
+      ],
+    );
+  }
+}
+
 class InformationScreen extends StatelessWidget {
   const InformationScreen({super.key, this.onEraseAll});
 
   final Future<void> Function()? onEraseAll;
 
+  Future<void> _setPin(BuildContext context, AppLockController lock) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final pin = await showDialog<String>(
+      context: context,
+      builder: (context) => const _PinDialog(),
+    );
+    if (pin == null) return;
+    try {
+      await lock.setPin(pin);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Verrouillage par code activé.')),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Impossible d’enregistrer le code.')),
+      );
+    }
+  }
+
+  Future<void> _removePin(BuildContext context, AppLockController lock) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await lock.removePin();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Verrouillage par code désactivé.')),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Impossible de désactiver le code.')),
+      );
+    }
+  }
+
   Future<void> _confirmErase(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    final lock = AppLockScope.maybeOf(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -32,6 +141,7 @@ class InformationScreen extends StatelessWidget {
     if (confirmed != true) return;
     try {
       await onEraseAll!();
+      await lock?.removePin();
       messenger.showSnackBar(
         const SnackBar(content: Text('Toutes vos données ont été effacées.')),
       );
@@ -144,6 +254,35 @@ class InformationScreen extends StatelessWidget {
                 'Les liens externes et l’hébergeur peuvent traiter des données '
                 'de connexion selon leurs propres pratiques.',
               ),
+              const SizedBox(height: 8),
+              if (AppLockScope.maybeOf(context) case final lock?) ...[
+                const Text(
+                  'Verrouillage par code : demande un code de 4 à 8 chiffres '
+                  'à l’ouverture et au retour dans l’application. Il décourage '
+                  'un accès occasionnel, mais ne chiffre pas les données.',
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => _setPin(context, lock),
+                      icon: const Icon(Icons.lock_outline),
+                      label: Text(
+                        lock.enabled ? 'Changer le code' : 'Activer le code',
+                      ),
+                    ),
+                    if (lock.enabled)
+                      OutlinedButton.icon(
+                        onPressed: () => _removePin(context, lock),
+                        icon: const Icon(Icons.lock_open),
+                        label: const Text('Désactiver le code'),
+                      ),
+                  ],
+                ),
+              ],
               if (onEraseAll != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),

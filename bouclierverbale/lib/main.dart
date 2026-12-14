@@ -1,24 +1,28 @@
 import 'package:flutter/material.dart';
 
+import 'app_lock.dart';
 import 'home_screen.dart';
 import 'progress.dart';
+import 'shield_merge_game.dart';
 
 void main() {
   runApp(const MyApp(duelSeconds: 20));
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key, this.store, this.duelSeconds});
+  const MyApp({super.key, this.store, this.lockStore, this.duelSeconds});
 
   final ProgressStore? store;
+  final ProgressStore? lockStore;
   final int? duelSeconds;
 
   @override
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final ProgressController progress;
+  late final AppLockController lock;
   late Future<void> loading;
 
   @override
@@ -28,12 +32,38 @@ class _MyAppState extends State<MyApp> {
       widget.store ?? LocalProgressStore(),
       duelSeconds: widget.duelSeconds,
     );
-    loading = progress.load();
+    lock = AppLockController(
+      widget.lockStore ??
+          (widget.store == null ? LocalLockStore() : InMemoryLockStore()),
+    );
+    loading = _load();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  Future<void> _load() async {
+    await lock.load();
+    await progress.load();
+  }
+
+  Future<void> _eraseAll() async {
+    await progress.eraseAll();
+    await LocalShieldMergeStore().write('[]');
+    await lock.removePin();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      lock.lock();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     progress.dispose();
+    lock.dispose();
     super.dispose();
   }
 
@@ -52,6 +82,28 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       title: 'Bouclier Verbal',
       debugShowCheckedModeBanner: false,
+      builder: (context, child) => AppLockScope(
+        controller: lock,
+        child: ListenableBuilder(
+          listenable: lock,
+          builder: (context, _) => Stack(
+            children: [
+              Offstage(offstage: lock.locked, child: child),
+              if (lock.locked)
+                Positioned.fill(
+                  child: HeroControllerScope.none(
+                    child: Navigator(
+                      onGenerateRoute: (_) => MaterialPageRoute<void>(
+                        builder: (context) =>
+                            LockScreen(controller: lock, onEraseAll: _eraseAll),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
       theme: ThemeData(
         colorScheme: scheme,
         useMaterial3: true,
@@ -142,7 +194,7 @@ class _MyAppState extends State<MyApp> {
                     FilledButton(
                       onPressed: () {
                         setState(() {
-                          loading = progress.load();
+                          loading = _load();
                         });
                       },
                       child: const Text('Réessayer'),
