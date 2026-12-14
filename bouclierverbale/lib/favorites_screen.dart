@@ -29,6 +29,64 @@ class _FavoriteBadge extends StatelessWidget {
   }
 }
 
+class _FavoriteTile extends StatefulWidget {
+  const _FavoriteTile({
+    required this.progress,
+    required this.id,
+    required this.color,
+    required this.icon,
+    required this.title,
+    required this.details,
+  });
+
+  final ProgressController progress;
+  final String id;
+  final Color color;
+  final IconData icon;
+  final String title;
+  final List<(String, String)> details;
+
+  @override
+  State<_FavoriteTile> createState() => _FavoriteTileState();
+}
+
+class _FavoriteTileState extends State<_FavoriteTile> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GameCard(
+      accent: widget.color,
+      trailing: null,
+      onTap: () => setState(() => _open = !_open),
+      title: Column(
+        children: [
+          _FavoriteBadge(icon: widget.icon, color: widget.color),
+          const SizedBox(height: 10),
+          Text(widget.title, textAlign: TextAlign.center),
+        ],
+      ),
+      subtitle: Column(
+        children: [
+          if (_open)
+            for (final (label, text) in widget.details) ...[
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: widget.color,
+                ),
+              ),
+              Text(text, textAlign: TextAlign.center),
+            ],
+          FavoriteButton(progress: widget.progress, id: widget.id),
+        ],
+      ),
+    );
+  }
+}
+
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key, required this.progress});
 
@@ -49,7 +107,9 @@ class FavoritesScreen extends StatelessWidget {
                   const padding = 24.0;
                   const gap = 16.0;
                   final sections = <Widget>[];
-                  for (final domain in domains) {
+                  for (final (domainIndex, domain) in domains.indexed) {
+                    final color =
+                        domainColors[domainIndex % domainColors.length];
                     final themes = <Widget>[];
                     var domainCount = 0;
                     for (final module in domain.modules) {
@@ -58,27 +118,16 @@ class FavoritesScreen extends StatelessWidget {
                         final id = scenarioFavoriteId(scenario);
                         if (progress.isFavorite(id)) {
                           favorites.add(
-                            GameCard(
-                              accent: const Color(0xFFFF6B8B),
-                              trailing: null,
-                              title: Column(
-                                children: [
-                                  const _FavoriteBadge(
-                                    icon: Icons.format_quote_rounded,
-                                    color: Color(0xFFFF6B8B),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(scenario.temperedOption.text),
-                                ],
-                              ),
-                              subtitle: Column(
-                                children: [
-                                  Text(
-                                    'Réponse de scénario\n${scenario.situation}',
-                                  ),
-                                  FavoriteButton(progress: progress, id: id),
-                                ],
-                              ),
+                            _FavoriteTile(
+                              progress: progress,
+                              id: id,
+                              color: color,
+                              icon: Icons.format_quote_rounded,
+                              title: 'Scénario · ${module.title}',
+                              details: [
+                                ('Critique', scenario.situation),
+                                ('Retour', scenario.temperedOption.text),
+                              ],
                             ),
                           );
                         }
@@ -87,25 +136,13 @@ class FavoritesScreen extends StatelessWidget {
                         final id = phraseFavoriteId(phrase);
                         if (progress.isFavorite(id)) {
                           favorites.add(
-                            GameCard(
-                              accent: const Color(0xFF4DE1C1),
-                              trailing: null,
-                              title: Column(
-                                children: [
-                                  const _FavoriteBadge(
-                                    icon: Icons.chat_bubble_rounded,
-                                    color: Color(0xFF4DE1C1),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(phrase.text),
-                                ],
-                              ),
-                              subtitle: Column(
-                                children: [
-                                  const Text('Phrase prête à l’emploi'),
-                                  FavoriteButton(progress: progress, id: id),
-                                ],
-                              ),
+                            _FavoriteTile(
+                              progress: progress,
+                              id: id,
+                              color: color,
+                              icon: Icons.chat_bubble_rounded,
+                              title: 'Phrase · ${module.title}',
+                              details: [('Retour', phrase.text)],
                             ),
                           );
                         }

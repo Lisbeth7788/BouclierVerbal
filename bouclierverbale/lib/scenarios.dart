@@ -99,13 +99,13 @@ const _originalModules = <TrainingModule>[
           ),
           ResponseOption('« C’est ta faute si le projet est en retard ! »'),
           ResponseOption(
-            '« Parlons des priorités et du délai attendu, si possible en privé. »',
+            '« Parlons des priorités et du délai attendu. »',
             isTempered: true,
           ),
         ],
         explanation:
-            'La réponse propose une discussion concrète et pose une limite '
-            'sur le cadre de l’échange.',
+            'La réponse propose une discussion concrète sur les priorités '
+            'et le délai attendu.',
       ),
       Scenario(
         id: 'travail-erreur',
@@ -122,62 +122,11 @@ const _originalModules = <TrainingModule>[
             'Revenir à une erreur précise aide à trouver une solution sans '
             'accepter une accusation générale.',
       ),
-      Scenario(
-        id: 'travail-idee',
-        situation: 'Votre proposition est écartée avec cette remarque : « Tu n’as aucune expérience. »',
-        options: [
-          ResponseOption(
-            '« Quels aspects de ma proposition faudrait-il revoir ? »',
-            isTempered: true,
-          ),
-          ResponseOption('« Tu ne mérites pas ton poste ! »'),
-          ResponseOption('« Je ne proposerai plus jamais rien. »'),
-        ],
-        explanation:
-            'Demander un retour sur la proposition recentre la conversation '
-            'sur des éléments utiles.',
-      ),
-      Scenario(
-        id: 'travail-reunion',
-        situation: 'En réunion, quelqu’un vous interrompt : « Tu parles pour ne rien dire. »',
-        options: [
-          ResponseOption('« C’est toi qui n’as rien d’intéressant à dire ! »'),
-          ResponseOption(
-            '« J’aimerais terminer mon point, puis je serai à l’écoute de tes remarques. »',
-            isTempered: true,
-          ),
-          ResponseOption('« Je ne prendrai plus jamais la parole. »'),
-        ],
-        explanation:
-            'Demander à terminer votre intervention affirme votre place tout '
-            'en laissant de l’espace aux remarques.',
-      ),
-      Scenario(
-        id: 'travail-comparaison',
-        situation: 'Un collègue vous compare à une autre personne : « Elle fait tout mieux que toi. »',
-        options: [
-          ResponseOption(
-            '« Alors travaille avec elle et laisse-moi tranquille ! »',
-          ),
-          ResponseOption('« Je dois être parfait pour mériter ma place. »'),
-          ResponseOption(
-            '« Si tu as une remarque sur mon travail, parlons d’un point précis. »',
-            isTempered: true,
-          ),
-        ],
-        explanation:
-            'La réponse invite à formuler une critique concrète plutôt '
-            'qu’à entretenir une comparaison dévalorisante.',
-      ),
     ],
     phrases: [
       UsefulPhrase(
         'travail-precisions',
         '« Quel point précis souhaiterais-tu que j’améliore ? »',
-      ),
-      UsefulPhrase(
-        'travail-prive',
-        '« Je suis disponible pour en parler calmement, en privé. »',
       ),
       UsefulPhrase(
         'travail-priorites',
@@ -400,25 +349,7 @@ final _baseDomains = <LifeDomain>[
         ],
         phrases: [
           _originalPhrase('travail-precisions'),
-          _originalPhrase('travail-prive'),
           _originalPhrase('travail-priorites'),
-        ],
-      ),
-      TrainingModule(
-        id: 'travail-place',
-        title: 'Prendre sa place',
-        description: 'Défendre ses idées sans attaquer les autres.',
-        icon: Icons.record_voice_over_outlined,
-        scenarios: [
-          _originalScenario('travail-idee'),
-          _originalScenario('travail-reunion'),
-          _originalScenario('travail-comparaison'),
-        ],
-        phrases: const [
-          UsefulPhrase(
-            'travail-parole',
-            '« J’aimerais terminer mon point avant d’écouter vos remarques. »',
-          ),
         ],
       ),
     ],

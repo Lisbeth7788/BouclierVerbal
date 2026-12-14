@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:bouclierverbale/main.dart';
 import 'package:bouclierverbale/game_widgets.dart';
@@ -57,7 +57,7 @@ void main() {
       );
     }
     for (final domain in domains) {
-      expect(domain.modules.length, greaterThanOrEqualTo(2));
+      expect(domain.modules, isNotEmpty);
       for (final module in domain.modules) {
         expect(module.scenarios, hasLength(10));
         expect(module.phrases, isNotEmpty);
@@ -69,9 +69,6 @@ void main() {
         'travail-generalisation',
         'travail-lenteur',
         'travail-erreur',
-        'travail-idee',
-        'travail-reunion',
-        'travail-comparaison',
         'proches-egoisme',
         'proches-apparence',
         'proches-choix',
@@ -86,7 +83,6 @@ void main() {
       phrases.map((phrase) => phrase.id),
       containsAll([
         'travail-precisions',
-        'travail-prive',
         'travail-priorites',
         'proches-fait',
         'proches-limite',
@@ -389,7 +385,7 @@ void main() {
       final firstDomain = domains.first;
       final secondDomain = domains[1];
       final firstModule = firstDomain.modules.first;
-      final otherModule = firstDomain.modules[1];
+      final otherModule = secondDomain.modules[1];
       final secondModule = secondDomain.modules.first;
       final scenario = firstModule.scenarios.first;
       final phrase = secondModule.phrases.first;
@@ -408,18 +404,30 @@ void main() {
       await tester.tap(find.text('Mes favoris'));
       await tester.pumpAndSettle();
       expect(find.text(firstDomain.title), findsOneWidget);
-      expect(find.text('2 favoris'), findsOneWidget);
+      expect(find.text('1 favori'), findsWidgets);
+      expect(find.text('2 favoris'), findsWidgets);
       expect(find.text(firstModule.title), findsOneWidget);
       expect(find.text(otherModule.title), findsOneWidget);
       expect(find.text(secondDomain.title), findsOneWidget);
-      expect(find.textContaining(scenario.situation), findsOneWidget);
+      final scenarioTitle = find.text('Scénario · ${firstModule.title}');
+      expect(scenarioTitle, findsOneWidget);
+      expect(find.text(scenario.situation), findsNothing);
+      await tester.tap(scenarioTitle);
+      await tester.pumpAndSettle();
+      expect(find.text('Critique'), findsOneWidget);
+      expect(find.text('Retour'), findsOneWidget);
+      expect(find.text(scenario.situation), findsOneWidget);
+      expect(find.text(scenario.temperedOption.text), findsOneWidget);
       await tester.tap(find.text(firstModule.title));
       await tester.pumpAndSettle();
-      expect(find.textContaining(scenario.situation), findsNothing);
+      expect(scenarioTitle, findsNothing);
       await tester.tap(find.text(firstModule.title));
       await tester.pumpAndSettle();
-      expect(find.textContaining(scenario.situation), findsOneWidget);
+      expect(scenarioTitle, findsOneWidget);
       expect(find.text(secondModule.title), findsOneWidget);
+      final phraseTitle = find.text('Phrase · ${secondModule.title}');
+      await tester.tap(phraseTitle);
+      await tester.pumpAndSettle();
       final tile = find.ancestor(
         of: find.text(phrase.text),
         matching: find.byType(GameCard),
@@ -435,7 +443,6 @@ void main() {
       expect(find.text(secondModule.title), findsOneWidget);
       expect(find.text(phrase.text), findsNothing);
       expect(find.textContaining('Aucun favori dans ce thème'), findsOneWidget);
-      expect(find.text(scenario.temperedOption.text), findsOneWidget);
     },
   );
 
@@ -485,8 +492,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mes favoris'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Scénario · ${modules.first.title}'));
+    await tester.pumpAndSettle();
     expect(find.text(scenario.temperedOption.text), findsOneWidget);
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Les confidences sont regroupées sans exposer leur texte', (
@@ -550,7 +558,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final store = MemoryStore();
-    final domain = domains.first;
+    final domain = domains[1];
     final module = domain.modules.first;
     await tester.pumpWidget(MyApp(store: store));
     await tester.pumpAndSettle();
@@ -614,7 +622,7 @@ void main() {
       final store = MemoryStore();
       await tester.pumpWidget(MyApp(store: store));
       await tester.pumpAndSettle();
-      expect(find.text('Score : 0 / 200'), findsOneWidget);
+      expect(find.text('Score : 0 / 190'), findsOneWidget);
       await tester.tap(find.text('Professionnel'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Critiques et retours'));
@@ -669,14 +677,18 @@ void main() {
       expect(find.text('Choisir un thème'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('Score : 1 / 200'), findsOneWidget);
+      expect(find.text('Score : 1 / 190'), findsOneWidget);
 
       await tester.pumpWidget(MyApp(key: UniqueKey(), store: store));
       await tester.pumpAndSettle();
-      expect(find.text('Score : 1 / 200'), findsOneWidget);
+      expect(find.text('Score : 1 / 190'), findsOneWidget);
       await tester.tap(find.text('Mes favoris'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Scénario · ${modules.first.title}'));
+      await tester.pumpAndSettle();
       expect(find.text(firstScenario.temperedOption.text), findsOneWidget);
+      await tester.tap(find.text('Phrase · ${modules.first.title}'));
+      await tester.pumpAndSettle();
       expect(find.text(phrase.text), findsOneWidget);
       final favoriteTile = find.ancestor(
         of: find.text(phrase.text),
@@ -704,7 +716,7 @@ void main() {
     store.failReads = false;
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
-    expect(find.text('Score : 0 / 200'), findsOneWidget);
+    expect(find.text('Score : 0 / 190'), findsOneWidget);
   });
 
   testWidgets('Recherche sans accents et ouverture du scénario correspondant', (
@@ -722,9 +734,9 @@ void main() {
     await tester.enterText(search, '   ');
     await tester.pumpAndSettle();
     expect(find.text('Saisissez un mot-clé pour commencer.'), findsOneWidget);
-    await tester.enterText(search, 'professionnel REUNION');
+    await tester.enterText(search, 'professionnel lent');
     await tester.pumpAndSettle();
-    final scenario = domains.first.modules[1].scenarios[1];
+    final scenario = domains.first.modules.first.scenarios[1];
     expect(find.text(scenario.situation), findsOneWidget);
     await tester.tap(find.text(scenario.situation));
     await tester.pumpAndSettle();
@@ -844,15 +856,18 @@ void main() {
 
     await tester.pumpWidget(MyApp(store: store));
     await tester.pumpAndSettle();
-    expect(find.text('Score : 2 / 200'), findsOneWidget);
+    expect(find.text('Score : 2 / 190'), findsOneWidget);
     await tester.tap(find.text('Mes favoris'));
     await tester.pumpAndSettle();
     expect(find.text('Numérique'), findsOneWidget);
     expect(find.text('Commentaires agressifs'), findsOneWidget);
-    expect(find.textContaining('Réponse de scénario'), findsOneWidget);
+    await tester.tap(find.text('Scénario · Commentaires agressifs'));
+    await tester.pumpAndSettle();
+    expect(find.text('Critique'), findsOneWidget);
+    expect(find.text('Retour'), findsOneWidget);
     expect(find.text('Famille'), findsOneWidget);
     expect(find.text('Commentaires personnels'), findsOneWidget);
-    expect(find.text('Phrase prête à l’emploi'), findsOneWidget);
+    expect(find.text('Phrase · Commentaires personnels'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(

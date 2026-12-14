@@ -375,7 +375,7 @@ class HomeScreen extends StatelessWidget {
                         : 2;
                     Widget tile(int index) => _DomainTile(
                       domain: domains[index],
-                      color: _domainColors[index % _domainColors.length],
+                      color: domainColors[index % domainColors.length],
                       done: domains[index].modules.fold(
                         0,
                         (sum, module) => sum + progress.scoreFor(module),
@@ -432,14 +432,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
-const _domainColors = [
-  Color(0xFF7B3FE4),
-  Color(0xFF1FB8A0),
-  Color(0xFFFF6B8B),
-  Color(0xFF3D8BFF),
-  Color(0xFFFFA43D),
-];
 
 class _HeroPill extends StatelessWidget {
   const _HeroPill({required this.icon, required this.label});

@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+const domainColors = [
+  Color(0xFF7B3FE4),
+  Color(0xFF1FB8A0),
+  Color(0xFFFF6B8B),
+  Color(0xFF3D8BFF),
+  Color(0xFFFFA43D),
+];
+
 enum AvatarMood { calm, happy, sad, worried }
 
 extension on AvatarMood {
