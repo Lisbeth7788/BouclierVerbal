@@ -74,6 +74,23 @@ transférées automatiquement.
 
 ## Mise en ligne (Hostinger)
 
+### Automatique (recommandé)
+
+À chaque push sur `main` qui touche `bouclierverbale/`, le workflow
+`.github/workflows/deploy.yml` analyse, teste, construit le site et l'envoie
+par FTPS. Dans GitHub, ouvrez Settings > Secrets and variables > Actions et
+créez ces secrets (jamais dans le code) :
+
+- `FTP_SERVER` : hôte FTP indiqué dans hPanel (Fichiers > Comptes FTP) ;
+- `FTP_USERNAME` et `FTP_PASSWORD` : identifiants du compte FTP ;
+- `FTP_SERVER_DIR` (facultatif) : dossier cible, par exemple `public_html/` ;
+  par défaut, la racine du compte FTP.
+
+Sans `FTP_SERVER`, le workflow construit et teste mais n'envoie rien. Il peut
+aussi être lancé à la main (Actions > Déploiement Hostinger > Run workflow).
+
+### Manuelle
+
 ```sh
 flutter build web --release
 ```
