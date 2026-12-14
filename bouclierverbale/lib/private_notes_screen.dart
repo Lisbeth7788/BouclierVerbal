@@ -13,6 +13,39 @@ String _formatDate(DateTime? date) {
       'à ${twoDigits(local.hour)}:${twoDigits(local.minute)}';
 }
 
+class _PrivacyPoint extends StatelessWidget {
+  const _PrivacyPoint({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 240),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: const Color(0xFFB9A2FF), size: 24),
+            const SizedBox(height: 6),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class PrivateNotesScreen extends StatelessWidget {
   const PrivateNotesScreen({super.key, required this.progress});
 
@@ -161,28 +194,66 @@ class PrivateNotesScreen extends StatelessWidget {
               return ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            'Vos confidences sur cet appareil',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Vos confidences restent sur cet appareil ou dans ce '
-                            'navigateur. Elles ne sont pas chiffrées : toute personne '
-                            'qui y a accès peut les lire. Évitez les détails que vous '
-                            'ne souhaitez pas conserver ici. Effacer les données du '
-                            'site ou de l’application peut les supprimer. Les sujets '
-                            'sont visibles dans la liste des confidences.',
-                          ),
-                        ],
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF3A2F6B), Color(0xFF241C4A)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: const Color(0xFF7B3FE4).withValues(alpha: 0.6),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        const GradientBadge(
+                          icon: Icons.lock_outline_rounded,
+                          color: Color(0xFF7B3FE4),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Vos confidences sur cet appareil',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w900),
+                        ),
+                        const SizedBox(height: 16),
+                        const Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: [
+                            _PrivacyPoint(
+                              icon: Icons.phone_android_rounded,
+                              text:
+                                  'Elles restent sur cet appareil ou dans ce '
+                                  'navigateur.',
+                            ),
+                            _PrivacyPoint(
+                              icon: Icons.lock_open_rounded,
+                              text:
+                                  'Elles ne sont pas chiffrées : toute personne '
+                                  'qui y a accès peut les lire.',
+                            ),
+                            _PrivacyPoint(
+                              icon: Icons.edit_note_rounded,
+                              text:
+                                  'Évitez les détails que vous ne souhaitez pas '
+                                  'conserver ici. Les sujets sont visibles dans '
+                                  'la liste.',
+                            ),
+                            _PrivacyPoint(
+                              icon: Icons.delete_sweep_outlined,
+                              text:
+                                  'Effacer les données du site ou de '
+                                  'l’application peut les supprimer.',
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 16),
