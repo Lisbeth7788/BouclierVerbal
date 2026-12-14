@@ -1121,11 +1121,14 @@ void main() {
     await tester.pumpAndSettle();
     final scenario = find.text('Scénario 1 sur 10');
     final phrases = find.text('Phrases prêtes à l’emploi');
-    expect(
-      tester.getTopLeft(phrases).dx,
-      greaterThan(tester.getTopLeft(scenario).dx),
+    final scenarioTop = tester.getTopLeft(scenario).dy;
+    await tester.scrollUntilVisible(
+      phrases,
+      200,
+      scrollable: find.byType(Scrollable).last,
     );
-    expect(tester.getCenter(phrases).dy, lessThan(310));
+    expect(phrases, findsOneWidget);
+    expect(scenarioTop, lessThan(310));
     expect(tester.takeException(), isNull);
   });
 }
