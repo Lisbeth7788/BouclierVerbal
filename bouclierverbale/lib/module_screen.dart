@@ -18,11 +18,13 @@ class ModuleScreen extends StatefulWidget {
     required this.module,
     required this.progress,
     this.initialScenarioIndex = 0,
+    this.embedded = false,
   }) : assert(initialScenarioIndex >= 0);
 
   final TrainingModule module;
   final ProgressController progress;
   final int initialScenarioIndex;
+  final bool embedded;
 
   @override
   State<ModuleScreen> createState() => _ModuleScreenState();
@@ -131,20 +133,22 @@ class _ModuleScreenState extends State<ModuleScreen> {
     final module = widget.module;
     final scenario = module.scenarios[scenarioIndex];
     return Scaffold(
-      appBar: AppBar(
-        title: Text(module.title),
-        actions: [
-          IconButton(
-            tooltip: 'Aide et informations',
-            icon: const Icon(Icons.info_outline),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (context) => const InformationScreen(),
-              ),
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: Text(module.title),
+              actions: [
+                IconButton(
+                  tooltip: 'Aide et informations',
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => const InformationScreen(),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1100),
@@ -452,8 +456,14 @@ class _ModuleScreenState extends State<ModuleScreen> {
                           FilledButton(
                             onPressed: widget.progress.busy
                                 ? null
+                                : widget.embedded
+                                ? () => showScenario(0)
                                 : () => Navigator.of(context).pop(),
-                            child: const Text('Retour aux modules'),
+                            child: Text(
+                              widget.embedded
+                                  ? 'Recommencer ce thème'
+                                  : 'Retour aux modules',
+                            ),
                           ),
                       ],
                     ],

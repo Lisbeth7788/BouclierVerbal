@@ -11,7 +11,7 @@ import 'shield_merge_game.dart';
 import 'shield_merge_screen.dart';
 
 void main() {
-  runApp(const MyApp(duelSeconds: 20));
+  runApp(const MyApp(duelSeconds: 60));
 }
 
 class MyApp extends StatefulWidget {

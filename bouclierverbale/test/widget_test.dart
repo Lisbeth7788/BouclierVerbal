@@ -284,8 +284,6 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.pageBack();
-      await tester.pumpAndSettle();
       await tester.pumpWidget(MyApp(key: UniqueKey(), store: store));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Mes confidences'));
@@ -362,8 +360,6 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Mon bilan');
     await tester.pump();
     await tester.tap(find.text('Enregistrer sur cet appareil'));
-    await tester.pumpAndSettle();
-    await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -698,9 +694,6 @@ void main() {
       expect(find.text('Scénarios réussis : 1 / 10'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('Choisir un thème'), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
       expect(find.text('Score : 1 / 190'), findsOneWidget);
 
       await tester.pumpWidget(MyApp(key: UniqueKey(), store: store));
@@ -729,6 +722,34 @@ void main() {
       expect(find.text(phrase.text), findsNothing);
     },
   );
+
+  testWidgets('Les thèmes d’un domaine se choisissent sur la même page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final domain = domains[1];
+    await tester.pumpWidget(MyApp(store: MemoryStore()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(domain.title));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(domain.modules.first.scenarios.first.situation),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(domain.modules[1].title));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(domain.modules[1].scenarios.first.situation),
+      findsOneWidget,
+    );
+    expect(
+      find.text(domain.modules.first.scenarios.first.situation),
+      findsNothing,
+    );
+  });
 
   testWidgets('Une erreur de chargement peut être réessayée', (tester) async {
     final store = MemoryStore()..failReads = true;

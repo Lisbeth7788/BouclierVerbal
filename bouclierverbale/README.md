@@ -1,4 +1,4 @@
-# Bouclier Verbal
+﻿# Bouclier Verbal
 
 Application Flutter d'entraînement à répondre avec calme aux critiques
 sociales. Le menu donne accès à dix domaines de vie : professionnel,
@@ -81,7 +81,7 @@ transférées automatiquement.
   `lib/shield_merge_content.dart` génère localement des formulations provisoires
   à personnaliser.   Il est accessible depuis l'accueil
    (« Fusion de parades », `lib/shield_merge_screen.dart`).
-- `lib/module_screen.dart` fonctionne en duel chronométré (20 s par scénario,
+- `lib/module_screen.dart` fonctionne en duel chronométré (60 s par scénario,
   réglable via `MyApp(duelSeconds:)`, désactivé si `null`). La jauge de bouclier
   (`lib/duel_hud.dart`, état de session dans `ProgressController`) gagne 20 %
   par bonne réponse et perd 25 % par mauvaise réponse ou temps écoulé. La
