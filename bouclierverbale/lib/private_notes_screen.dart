@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'domain_section.dart';
+import 'game_widgets.dart';
 import 'progress.dart';
 import 'scenarios.dart';
 
@@ -22,12 +24,12 @@ class PrivateNotesScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Mes confidences')),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 820),
+          constraints: const BoxConstraints(maxWidth: 1100),
           child: AnimatedBuilder(
             animation: progress,
             builder: (context, child) {
               final items = <Widget>[];
-              for (final domain in domains) {
+              for (final (domainIndex, domain) in domains.indexed) {
                 final themes = <Widget>[];
                 var domainCount = 0;
                 for (final module in domain.modules) {
@@ -146,16 +148,13 @@ class PrivateNotesScreen extends StatelessWidget {
                   );
                 }
                 items.add(
-                  Card(
-                    child: ExpansionTile(
-                      key: PageStorageKey('notes-domain:${domain.title}'),
-                      initiallyExpanded: domainCount > 0,
-                      title: Text(domain.title),
-                      subtitle: Text(
+                  DomainSectionCard(
+                    color: domainColors[domainIndex % domainColors.length],
+                    icon: domain.icon,
+                    title: domain.title,
+                    countLabel:
                         '$domainCount confidence${domainCount == 1 ? '' : 's'}',
-                      ),
-                      children: themes,
-                    ),
+                    children: themes,
                   ),
                 );
               }
@@ -193,7 +192,7 @@ class PrivateNotesScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
-                  ...items,
+                  DomainSectionGrid(children: items),
                 ],
               );
             },
@@ -244,8 +243,11 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
   void initState() {
     super.initState();
     currentEntry = widget.entry;
-    savedText = currentEntry?.text ??
-        (widget.noteId == null ? '' : widget.progress.noteFor(widget.noteId!) ?? '');
+    savedText =
+        currentEntry?.text ??
+        (widget.noteId == null
+            ? ''
+            : widget.progress.noteFor(widget.noteId!) ?? '');
     savedSubject = currentEntry?.subject ?? '';
     textController = TextEditingController(text: savedText);
     textController.addListener(_onChanged);
@@ -313,7 +315,8 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
         savedText = text;
         savedSubject = subject ?? '';
       });
-      if (subjectController != null && subjectController!.text != savedSubject) {
+      if (subjectController != null &&
+          subjectController!.text != savedSubject) {
         subjectController!.text = savedSubject;
       }
       ScaffoldMessenger.of(context).clearSnackBars();
@@ -386,7 +389,8 @@ class _PrivateNoteEditorState extends State<PrivateNoteEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final dirty = textController.text != savedText ||
+    final dirty =
+        textController.text != savedText ||
         (subjectController != null && subjectController!.text != savedSubject);
     return AnimatedBuilder(
       animation: widget.progress,

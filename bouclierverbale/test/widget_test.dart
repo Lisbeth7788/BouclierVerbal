@@ -290,6 +290,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Mes confidences'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text(domains.first.title));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(scenario.situation));
       await tester.pumpAndSettle();
       expect(
@@ -368,6 +370,8 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mes confidences'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(domains.first.title));
     await tester.pumpAndSettle();
     expect(
       find.text('Bilan du thème : ${modules.first.title}'),
@@ -530,6 +534,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mes confidences'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text(firstDomain.title));
+    await tester.tap(find.text(secondDomain.title));
+    await tester.pumpAndSettle();
     expect(find.text(firstDomain.title), findsOneWidget);
     expect(find.text(firstModule.title), findsOneWidget);
     expect(find.text(secondDomain.title), findsOneWidget);
@@ -612,6 +619,8 @@ void main() {
     await tester.pumpWidget(MyApp(key: UniqueKey(), store: store));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mes confidences'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(domain.title));
     await tester.pumpAndSettle();
     expect(find.text('Sujet modifié'), findsOneWidget);
     expect(find.text('Deuxième sujet'), findsNothing);

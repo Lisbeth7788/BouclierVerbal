@@ -1,33 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'domain_section.dart';
 import 'favorite_button.dart';
 import 'game_widgets.dart';
 import 'progress.dart';
 import 'scenarios.dart';
-
-class _FavoriteBadge extends StatelessWidget {
-  const _FavoriteBadge({required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 52,
-      height: 52,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [color, color.withValues(alpha: 0.55)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Icon(icon, color: Colors.white, size: 28),
-    );
-  }
-}
 
 class _FavoriteTile extends StatefulWidget {
   const _FavoriteTile({
@@ -61,7 +38,7 @@ class _FavoriteTileState extends State<_FavoriteTile> {
       onTap: () => setState(() => _open = !_open),
       title: Column(
         children: [
-          _FavoriteBadge(icon: widget.icon, color: widget.color),
+          GradientBadge(icon: widget.icon, color: widget.color),
           const SizedBox(height: 10),
           Text(widget.title, textAlign: TextAlign.center),
         ],
@@ -83,66 +60,6 @@ class _FavoriteTileState extends State<_FavoriteTile> {
           FavoriteButton(progress: widget.progress, id: widget.id),
         ],
       ),
-    );
-  }
-}
-
-class _DomainSection extends StatefulWidget {
-  const _DomainSection({
-    required this.color,
-    required this.icon,
-    required this.title,
-    required this.count,
-    required this.themes,
-  });
-
-  final Color color;
-  final IconData icon;
-  final String title;
-  final int count;
-  final List<Widget> themes;
-
-  @override
-  State<_DomainSection> createState() => _DomainSectionState();
-}
-
-class _DomainSectionState extends State<_DomainSection> {
-  bool _open = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return GameCard(
-      accent: widget.color,
-      trailing: null,
-      onTap: () => setState(() => _open = !_open),
-      title: Column(
-        children: [
-          _FavoriteBadge(icon: widget.icon, color: widget.color),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: widget.color.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              '${widget.count} favori${widget.count == 1 ? '' : 's'}',
-              style: textTheme.labelMedium?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            widget.title,
-            textAlign: TextAlign.center,
-            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
-          ),
-        ],
-      ),
-      subtitle: _open ? Column(children: widget.themes) : null,
     );
   }
 }
@@ -263,12 +180,13 @@ class FavoritesScreen extends StatelessWidget {
                       );
                     }
                     sections.add(
-                      _DomainSection(
+                      DomainSectionCard(
                         color: color,
                         icon: domain.icon,
                         title: domain.title,
-                        count: domainCount,
-                        themes: themes,
+                        countLabel:
+                            '$domainCount favori${domainCount == 1 ? '' : 's'}',
+                        children: themes,
                       ),
                     );
                   }
