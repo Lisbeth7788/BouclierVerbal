@@ -430,7 +430,7 @@ void main() {
       await tester.pumpAndSettle();
       final tile = find.ancestor(
         of: find.text(phrase.text),
-        matching: find.byType(ListTile),
+        matching: find.byType(GameCard),
       );
       await tester.tap(
         find.descendant(
@@ -691,7 +691,7 @@ void main() {
       expect(find.text(phrase.text), findsOneWidget);
       final favoriteTile = find.ancestor(
         of: find.text(phrase.text),
-        matching: find.byType(ListTile),
+        matching: find.byType(GameCard),
       );
       await tester.tap(
         find.descendant(

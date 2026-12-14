@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'favorite_button.dart';
+import 'game_widgets.dart';
 import 'progress.dart';
 import 'scenarios.dart';
 
@@ -33,17 +34,19 @@ class FavoritesScreen extends StatelessWidget {
                         final id = scenarioFavoriteId(scenario);
                         if (progress.isFavorite(id)) {
                           favorites.add(
-                            Card(
-                              child: ListTile(
-                                contentPadding: const EdgeInsets.all(16),
-                                title: Text(scenario.temperedOption.text),
-                                subtitle: Text(
-                                  'Réponse de scénario\n${scenario.situation}',
-                                ),
-                                trailing: FavoriteButton(
-                                  progress: progress,
-                                  id: id,
-                                ),
+                            GameCard(
+                              accent: const Color(0xFFFF6B8B),
+                              leading: const Icon(
+                                Icons.format_quote_rounded,
+                                color: Color(0xFFFF6B8B),
+                              ),
+                              title: Text(scenario.temperedOption.text),
+                              subtitle: Text(
+                                'Réponse de scénario\n${scenario.situation}',
+                              ),
+                              trailing: FavoriteButton(
+                                progress: progress,
+                                id: id,
                               ),
                             ),
                           );
@@ -53,15 +56,17 @@ class FavoritesScreen extends StatelessWidget {
                         final id = phraseFavoriteId(phrase);
                         if (progress.isFavorite(id)) {
                           favorites.add(
-                            Card(
-                              child: ListTile(
-                                contentPadding: const EdgeInsets.all(16),
-                                title: Text(phrase.text),
-                                subtitle: const Text('Phrase prête à l’emploi'),
-                                trailing: FavoriteButton(
-                                  progress: progress,
-                                  id: id,
-                                ),
+                            GameCard(
+                              accent: const Color(0xFF4DE1C1),
+                              leading: const Icon(
+                                Icons.chat_bubble_rounded,
+                                color: Color(0xFF4DE1C1),
+                              ),
+                              title: Text(phrase.text),
+                              subtitle: const Text('Phrase prête à l’emploi'),
+                              trailing: FavoriteButton(
+                                progress: progress,
+                                id: id,
                               ),
                             ),
                           );
@@ -69,30 +74,30 @@ class FavoritesScreen extends StatelessWidget {
                       }
                       domainCount += favorites.length;
                       themes.add(
-                          ExpansionTile(
-                            key: PageStorageKey('favorites-theme:${module.id}'),
-                            title: Text(module.title),
-                            subtitle: Text(
-                              '${favorites.length} favori${favorites.length == 1 ? '' : 's'}',
-                            ),
-                            childrenPadding: const EdgeInsets.fromLTRB(
-                              12,
-                              0,
-                              12,
-                              12,
-                            ),
-                            children: [
-                              if (favorites.isEmpty)
-                                const Padding(
-                                  padding: EdgeInsets.all(12),
-                                  child: Text(
-                                    'Aucun favori dans ce thème. Ajoutez une '
-                                    'réponse ou une phrase depuis le thème.',
-                                    textAlign: TextAlign.center,
-                                  ),
-                                )
-                              else
-                                LayoutBuilder(
+                        ExpansionTile(
+                          key: PageStorageKey('favorites-theme:${module.id}'),
+                          title: Text(module.title),
+                          subtitle: Text(
+                            '${favorites.length} favori${favorites.length == 1 ? '' : 's'}',
+                          ),
+                          childrenPadding: const EdgeInsets.fromLTRB(
+                            12,
+                            0,
+                            12,
+                            12,
+                          ),
+                          children: [
+                            if (favorites.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: Text(
+                                  'Aucun favori dans ce thème. Ajoutez une '
+                                  'réponse ou une phrase depuis le thème.',
+                                  textAlign: TextAlign.center,
+                                ),
+                              )
+                            else
+                              LayoutBuilder(
                                 builder: (context, constraints) {
                                   final width = constraints.maxWidth;
                                   final columns =
@@ -117,23 +122,23 @@ class FavoritesScreen extends StatelessWidget {
                                   );
                                 },
                               ),
-                            ],
-                          ),
+                          ],
+                        ),
                       );
                     }
                     sections.add(
-                        Card(
-                          child: ExpansionTile(
-                            key: PageStorageKey(
-                              'favorites-domain:${domain.title}',
-                            ),
-                            title: Text(domain.title),
-                            subtitle: Text(
-                              '$domainCount favori${domainCount == 1 ? '' : 's'}',
-                            ),
-                            children: themes,
+                      Card(
+                        child: ExpansionTile(
+                          key: PageStorageKey(
+                            'favorites-domain:${domain.title}',
                           ),
+                          title: Text(domain.title),
+                          subtitle: Text(
+                            '$domainCount favori${domainCount == 1 ? '' : 's'}',
+                          ),
+                          children: themes,
                         ),
+                      ),
                     );
                   }
                   return ListView(
