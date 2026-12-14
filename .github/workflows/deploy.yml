@@ -1,10 +1,11 @@
-name: Déploiement Hostinger
+name: Construction du site (branche deploy)
 
 on:
   push:
     branches: [main]
     paths:
       - 'bouclierverbale/**'
+      - 'auth-php/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -12,12 +13,12 @@ concurrency:
   group: deploy
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: bouclierverbale
     steps:
       - uses: actions/checkout@v4
 
@@ -27,25 +28,29 @@ jobs:
           channel: stable
           cache: true
 
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
-      - run: flutter build web --release
-
-      - name: Vérifier la présence des identifiants FTP
-        id: ftp
-        env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      - name: Vérifier et construire l'application
+        working-directory: bouclierverbale
         run: |
-          if [ -n "$FTP_SERVER" ]; then echo "configured=true" >> "$GITHUB_OUTPUT"; fi
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build web --release
 
-      - name: Envoyer le site sur Hostinger
-        if: steps.ftp.outputs.configured == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Assembler le site
+        run: |
+          mkdir site site/auth
+          cp -r bouclierverbale/build/web/. site/
+          cp -r auth-php/public/. site/auth/
+          cp -r auth-php/src site/src
+          cp -r auth-php/storage site/storage
+          cp -r auth-php/bin site/bin
+
+      - name: Publier sur la branche deploy
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: bouclierverbale/build/web/
-          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: deploy
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          commit_message: 'Site construit depuis ${{ github.sha }}'
