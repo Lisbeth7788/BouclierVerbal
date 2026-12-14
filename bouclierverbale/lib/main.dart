@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_lock.dart';
+import 'auth.dart';
 import 'domain_screen.dart';
 import 'favorites_screen.dart';
 import 'home_screen.dart';
@@ -17,11 +18,18 @@ void main() {
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key, this.store, this.lockStore, this.duelSeconds});
+  const MyApp({
+    super.key,
+    this.store,
+    this.lockStore,
+    this.duelSeconds,
+    this.authClient,
+  });
 
   final ProgressStore? store;
   final ProgressStore? lockStore;
   final int? duelSeconds;
+  final AuthClient? authClient;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -30,6 +38,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final ProgressController progress;
   late final AppLockController lock;
+  late final AuthController auth;
   late Future<void> loading;
 
   @override
@@ -43,6 +52,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       widget.lockStore ??
           (widget.store == null ? LocalLockStore() : InMemoryLockStore()),
     );
+    auth = AuthController(
+      widget.authClient ??
+          (widget.store == null && requireLogin
+              ? const HttpAuthClient()
+              : const SignedInAuthClient()),
+    );
     loading = _load();
     WidgetsBinding.instance.addObserver(this);
   }
@@ -50,6 +65,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Future<void> _load() async {
     await lock.load();
     await progress.load();
+    await auth.load();
   }
 
   Future<void> _eraseAll() async {
@@ -71,6 +87,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     progress.dispose();
     lock.dispose();
+    auth.dispose();
     super.dispose();
   }
 
@@ -89,25 +106,30 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     return MaterialApp(
       title: 'Bouclier Verbal',
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => AppLockScope(
-        controller: lock,
-        child: ListenableBuilder(
-          listenable: lock,
-          builder: (context, _) => Stack(
-            children: [
-              Offstage(offstage: lock.locked, child: child),
-              if (lock.locked)
-                Positioned.fill(
-                  child: HeroControllerScope.none(
-                    child: Navigator(
-                      onGenerateRoute: (_) => MaterialPageRoute<void>(
-                        builder: (context) =>
-                            LockScreen(controller: lock, onEraseAll: _eraseAll),
+      builder: (context, child) => AuthScope(
+        controller: auth,
+        child: AppLockScope(
+          controller: lock,
+          child: ListenableBuilder(
+            listenable: lock,
+            builder: (context, _) => Stack(
+              children: [
+                Offstage(offstage: lock.locked, child: child),
+                if (lock.locked)
+                  Positioned.fill(
+                    child: HeroControllerScope.none(
+                      child: Navigator(
+                        onGenerateRoute: (_) => MaterialPageRoute<void>(
+                          builder: (context) => LockScreen(
+                            controller: lock,
+                            onEraseAll: _eraseAll,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -232,9 +254,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         await LocalShieldMergeStore().write('[]');
       },
     ),
-    _ when _domainIndex(name) != null => DomainScreen(
-      domain: domains[_domainIndex(name)!],
-      progress: progress,
+    _ when _domainIndex(name) != null => AuthGate(
+      child: DomainScreen(
+        domain: domains[_domainIndex(name)!],
+        progress: progress,
+      ),
     ),
     _ => HomeScreen(progress: progress),
   };

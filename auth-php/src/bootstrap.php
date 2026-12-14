@@ -140,6 +140,19 @@ function redirect(string $path): never
     exit;
 }
 
+/**
+ * Adresse de retour après connexion (paramètre « next »), limitée aux chemins
+ * du même site pour éviter toute redirection vers un site externe.
+ */
+function safe_next(string $default = 'dashboard.php'): string
+{
+    $next = (string) ($_POST['next'] ?? $_GET['next'] ?? '');
+    if (preg_match('#^/(?![/\\\\])[^\r\n]*$#', $next) === 1) {
+        return $next;
+    }
+    return $default;
+}
+
 function current_user(): ?array
 {
     static $user = false;

@@ -12,6 +12,7 @@ Inscription, connexion, sessions, rôles (`user` / `admin`), mot de passe oubli�
 
 ## Fonctionnement
 
+- **Lien avec l'application Flutter** : installez le contenu de `public/` dans `/auth/` du même site (avec `src/`, `bin/` et `storage/` à côté, hors de la racine web si possible). L'application lit `/auth/api/me.php` (cookie de session) : sans connexion, les duels et questionnaires affichent « Connexion requise » ; l'accueil, les favoris, les confidences et l'aide restent libres. Après connexion, `login.php?next=/chemin` ramène à l'application (chemins du même site uniquement). En local sans PHP : `flutter run -d chrome --dart-define=REQUIRE_LOGIN=false`.
 - **Mots de passe** : `password_hash` (bcrypt/argon2 selon PHP), rehachage automatique si l'algorithme évolue.
 - **Rôle** : colonne `users.role`, `user` par défaut. `require_admin()` protège une page (403 sinon).
 - **Sessions** : cookie `HttpOnly`, `SameSite=Lax`, identifiant régénéré à la connexion, jeton CSRF sur tous les formulaires.

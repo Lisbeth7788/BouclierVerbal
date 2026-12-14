@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'game_widgets.dart';
+import 'auth.dart';
 import 'module_screen.dart';
 import 'progress.dart';
 import 'scenarios.dart';
@@ -48,10 +49,12 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (context) => ModuleScreen(
-                        module: module,
-                        progress: widget.progress,
-                        initialScenarioIndex: index,
+                      builder: (context) => AuthGate(
+                        child: ModuleScreen(
+                          module: module,
+                          progress: widget.progress,
+                          initialScenarioIndex: index,
+                        ),
                       ),
                     ),
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'auth.dart';
 import 'game_widgets.dart';
 import 'league.dart';
 import 'progress.dart';
@@ -34,6 +35,7 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          const AuthAction(),
           IconButton(
             tooltip: 'Rechercher un scénario',
             icon: const Icon(Icons.search),

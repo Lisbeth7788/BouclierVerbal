@@ -3,11 +3,12 @@ declare(strict_types=1);
 require __DIR__ . '/../src/bootstrap.php';
 
 if (current_user() !== null) {
-    redirect('dashboard.php');
+    redirect(safe_next());
 }
 
 $error = null;
 $email = '';
+$next = safe_next('');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_post_with_csrf();
     $email = strtolower(trim((string) ($_POST['email'] ?? '')));
@@ -37,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db()->prepare('UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?')
                 ->execute([$user['id']]);
             log_in((int) $user['id']);
-            redirect('dashboard.php');
+            redirect(safe_next());
         }
         record_failed_attempt($email);
         $error = 'E-mail ou mot de passe incorrect.';
@@ -51,6 +52,7 @@ if ($error !== null) {
 ?>
 <form method="post" action="login.php">
     <?= csrf_field() ?>
+    <input type="hidden" name="next" value="<?= e($next) ?>">
     <label for="email">Adresse e-mail</label>
     <input id="email" name="email" type="email" required autocomplete="email" value="<?= e($email) ?>">
     <label for="password">Mot de passe</label>
