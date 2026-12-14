@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'adaptive_columns.dart';
 import 'duel_hud.dart';
 import 'favorite_button.dart';
+import 'game_widgets.dart';
 import 'information_screen.dart';
 import 'private_notes_screen.dart';
 import 'progress.dart';
@@ -178,6 +179,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                         shield: widget.progress.shield,
                         secondsLeft: validated ? null : _secondsLeft,
                         totalSeconds: widget.progress.duelSeconds,
+                        lastSuccess: lastSuccess,
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -458,21 +460,16 @@ class _ModuleScreenState extends State<ModuleScreen> {
                         style: theme.textTheme.bodyMedium,
                       ),
                       for (final phrase in module.phrases)
-                        Card(
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 4,
-                            ),
-                            leading: const Icon(
-                              Icons.format_quote_rounded,
-                              color: Color(0xFF4DE1C1),
-                            ),
-                            title: Text(phrase.text),
-                            trailing: FavoriteButton(
-                              progress: widget.progress,
-                              id: phraseFavoriteId(phrase),
-                            ),
+                        GameCard(
+                          accent: const Color(0xFF4DE1C1),
+                          leading: const Icon(
+                            Icons.format_quote_rounded,
+                            color: Color(0xFF4DE1C1),
+                          ),
+                          title: Text(phrase.text),
+                          trailing: FavoriteButton(
+                            progress: widget.progress,
+                            id: phraseFavoriteId(phrase),
                           ),
                         ),
                       const SizedBox(height: 8),

@@ -2,17 +2,21 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'game_widgets.dart';
+
 class DuelHud extends StatelessWidget {
   const DuelHud({
     super.key,
     required this.shield,
     required this.secondsLeft,
     required this.totalSeconds,
+    this.lastSuccess,
   });
 
   final int shield;
   final int? secondsLeft;
   final int? totalSeconds;
+  final bool? lastSuccess;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +29,18 @@ class DuelHud extends StatelessWidget {
     final left = secondsLeft;
     final total = totalSeconds;
     final urgent = left != null && total != null && left <= total ~/ 4;
+    final playerMood = lastSuccess == true
+        ? AvatarMood.happy
+        : lastSuccess == false || shield == 0
+        ? AvatarMood.sad
+        : urgent || shield <= 25
+        ? AvatarMood.worried
+        : AvatarMood.calm;
+    final criticMood = lastSuccess == true
+        ? AvatarMood.sad
+        : lastSuccess == false
+        ? AvatarMood.happy
+        : AvatarMood.calm;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -35,6 +51,27 @@ class DuelHud extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              GameAvatar(mood: playerMood, size: 48),
+              const Text(
+                'VS',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFFFFC857),
+                  letterSpacing: 2,
+                ),
+              ),
+              GameAvatar(
+                mood: criticMood,
+                name: 'Le critique',
+                size: 48,
+                color: const Color(0xFFFF6B8B),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           Row(
             children: [
               Icon(Icons.shield_rounded, color: shieldColor),

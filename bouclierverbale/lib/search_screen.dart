@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'game_widgets.dart';
 import 'module_screen.dart';
 import 'progress.dart';
 import 'scenarios.dart';
@@ -40,20 +41,17 @@ class _SearchScreenState extends State<SearchScreen> {
             );
             if (terms.every(text.contains)) {
               matches.add(
-                Card(
-                  child: ListTile(
-                    title: Text(scenario.situation),
-                    subtitle: Text(
-                      '${domain.title} · ${module.title} · Scénario ${index + 1}',
-                    ),
-                    trailing: const Icon(Icons.arrow_forward_rounded),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) => ModuleScreen(
-                          module: module,
-                          progress: widget.progress,
-                          initialScenarioIndex: index,
-                        ),
+                GameCard(
+                  title: Text(scenario.situation),
+                  subtitle: Text(
+                    '${domain.title} · ${module.title} · Scénario ${index + 1}',
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => ModuleScreen(
+                        module: module,
+                        progress: widget.progress,
+                        initialScenarioIndex: index,
                       ),
                     ),
                   ),

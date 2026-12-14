@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:bouclierverbale/main.dart';
+import 'package:bouclierverbale/game_widgets.dart';
 import 'package:bouclierverbale/progress.dart';
 import 'package:bouclierverbale/scenarios.dart';
 import 'package:flutter/material.dart';
@@ -480,6 +481,7 @@ void main() {
 
     await tester.pumpWidget(MyApp(store: store));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Mes favoris'));
     await tester.tap(find.text('Mes favoris'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(domains.first.title));
@@ -646,7 +648,7 @@ void main() {
       final phrase = modules.first.phrases.first;
       final phraseTile = find.ancestor(
         of: find.text(phrase.text),
-        matching: find.byType(ListTile),
+        matching: find.byType(GameCard),
       );
       await tester.tap(
         find.descendant(

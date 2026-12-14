@@ -82,6 +82,11 @@ transférées automatiquement.
   par bonne réponse et perd 25 % par mauvaise réponse ou temps écoulé. La
   réussite déclenche une animation et un retour sonore/haptique système, dont la
   disponibilité dépend de la plateforme (souvent muet sur le web).
+- `lib/game_widgets.dart` fournit `GameCard` (carte interactive avec effet
+  d'appui et retour haptique/sonore, qui remplace les listes) et `GameAvatar`
+  (avatar dont l'expression réagit au duel). `lib/league.dart` définit les
+  ligues (Bronze à Diamant, 10 pts par scénario réussi) et le défi quotidien
+  (+25 pts, change chaque jour, sauvegardé localement avec la progression).
 - `lib/scenarios.dart` définit les domaines, les thèmes et leurs contenus. Chaque
   scénario doit avoir exactement trois réponses, dont une seule marquée
   `isTempered`, ainsi qu'une explication. Les identifiants des scénarios et

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'league.dart';
 import 'scenarios.dart';
 
 abstract class ProgressStore {
@@ -79,14 +80,22 @@ class JournalEntry {
 }
 
 class ProgressController extends ChangeNotifier {
-  ProgressController(this._store, {this.duelSeconds});
+  ProgressController(
+    this._store, {
+    this.duelSeconds,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   static const shieldGain = 20;
   static const shieldLoss = 25;
 
   final ProgressStore _store;
+  final DateTime Function() _clock;
   final int? duelSeconds;
   int _shield = 100;
+  String? _dailyKey;
+  int _dailyWins = 0;
+  int _dailyBonus = 0;
   Set<String> _completed = {};
   Set<String> _favorites = {};
   Map<String, String> _notes = {};
@@ -98,8 +107,25 @@ class ProgressController extends ChangeNotifier {
   bool get busy => _busy;
   int get shield => _shield;
 
+  DailyChallenge get dailyChallenge => challengeFor(_clock());
+  int get dailyWins => _dailyKey == dayKey(_clock()) ? _dailyWins : 0;
+  bool get dailyDone => dailyWins >= dailyChallenge.target;
+  int get points => score * pointsPerScenario + _dailyBonus;
+  League get league => leagueFor(points);
+
   void applyDuelResult(bool success) {
     _shield = (_shield + (success ? shieldGain : -shieldLoss)).clamp(0, 100);
+    if (success) {
+      final today = dayKey(_clock());
+      if (_dailyKey != today) {
+        _dailyKey = today;
+        _dailyWins = 0;
+      }
+      final wasDone = dailyDone;
+      _dailyWins++;
+      if (!wasDone && dailyDone) _dailyBonus += dailyBonusPoints;
+      if (!_busy) _save().catchError((Object _) {});
+    }
     if (!_disposed) notifyListeners();
   }
 
@@ -138,6 +164,11 @@ class ProgressController extends ChangeNotifier {
                       DateTime.tryParse(entry.value as String) != null,
                 ))) ||
         (decoded.containsKey('journal') && decoded['journal'] is! List) ||
+        (decoded.containsKey('daily') &&
+            (decoded['daily'] is! Map ||
+                (decoded['daily'] as Map)['date'] is! String ||
+                (decoded['daily'] as Map)['wins'] is! int)) ||
+        (decoded.containsKey('dailyBonus') && decoded['dailyBonus'] is! int) ||
         !(decoded['completed'] as List).every((item) => item is String) ||
         !(decoded['favorites'] as List).every((item) => item is String)) {
       throw const FormatException('Données de progression invalides');
@@ -163,6 +194,12 @@ class ProgressController extends ChangeNotifier {
     _notes = notes;
     _noteDates = noteDates;
     _journal = journal;
+    if (decoded['daily'] is Map) {
+      final daily = decoded['daily'] as Map;
+      _dailyKey = daily['date'] as String;
+      _dailyWins = daily['wins'] as int;
+    }
+    _dailyBonus = (decoded['dailyBonus'] as int?) ?? 0;
     if (!_disposed) notifyListeners();
   }
 
@@ -274,6 +311,9 @@ class ProgressController extends ChangeNotifier {
             (id, date) => MapEntry(id, date.toUtc().toIso8601String()),
           ),
           'journal': nextJournal.map((entry) => entry.toJson()).toList(),
+          if (_dailyKey != null)
+            'daily': {'date': _dailyKey, 'wins': _dailyWins},
+          'dailyBonus': _dailyBonus,
         }),
       );
       _completed = nextCompleted;

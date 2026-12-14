@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'adaptive_columns.dart';
+import 'game_widgets.dart';
 import 'module_screen.dart';
 import 'progress.dart';
 import 'scenarios.dart';
@@ -75,35 +76,41 @@ class DomainScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       for (final module in domain.modules)
-                        Card(
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                            leading: CircleAvatar(
-                              backgroundColor: const Color(0xFF3B2D80),
-                              foregroundColor: theme.colorScheme.primary,
-                              child: Icon(module.icon),
-                            ),
-                            title: Text(
-                              module.title,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${module.description}\n'
-                              '${progress.scoreFor(module)} / ${module.scenarios.length} réussis',
-                            ),
-                            isThreeLine: true,
-                            trailing: const Icon(Icons.arrow_forward_rounded),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (context) => ModuleScreen(
-                                  module: module,
-                                  progress: progress,
+                        GameCard(
+                          leading: CircleAvatar(
+                            backgroundColor: const Color(0xFF3B2D80),
+                            foregroundColor: theme.colorScheme.primary,
+                            child: Icon(module.icon),
+                          ),
+                          title: Text(module.title),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(module.description),
+                              const SizedBox(height: 6),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: LinearProgressIndicator(
+                                  value:
+                                      progress.scoreFor(module) /
+                                      module.scenarios.length,
+                                  minHeight: 6,
+                                  semanticsLabel:
+                                      'Avancement du thème ${module.title}',
+                                  backgroundColor: const Color(0xFF3A2F6B),
                                 ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${progress.scoreFor(module)} / ${module.scenarios.length} réussis',
+                              ),
+                            ],
+                          ),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (context) => ModuleScreen(
+                                module: module,
+                                progress: progress,
                               ),
                             ),
                           ),

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'adaptive_columns.dart';
 import 'domain_screen.dart';
 import 'favorites_screen.dart';
+import 'game_widgets.dart';
 import 'information_screen.dart';
+import 'league.dart';
 import 'private_notes_screen.dart';
 import 'progress.dart';
 import 'scenarios.dart';
@@ -138,97 +140,149 @@ class HomeScreen extends StatelessWidget {
                   breakpoint: 560,
                   leadingFlex: 3,
                   trailingFlex: 2,
-                  leading: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            'Votre progression',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.labelLarge,
+                  leading: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  GameAvatar(
+                                    mood: progress.shield >= 70
+                                        ? AvatarMood.happy
+                                        : progress.shield >= 30
+                                        ? AvatarMood.calm
+                                        : progress.shield > 0
+                                        ? AvatarMood.worried
+                                        : AvatarMood.sad,
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Votre progression',
+                                          style: theme.textTheme.labelLarge,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'Score : ${progress.score} / $total',
+                                          style: theme.textTheme.titleMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              progress.league.icon,
+                                              color: progress.league.color,
+                                              size: 20,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                'Ligue ${progress.league.name} · ${progress.points} pts',
+                                                style: TextStyle(
+                                                  color: progress.league.color,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: LinearProgressIndicator(
+                                  value: progress.score / total,
+                                  minHeight: 10,
+                                  semanticsLabel: 'Progression globale',
+                                  backgroundColor: const Color(0xFF3A2F6B),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                nextLeague(progress.points) == null
+                                    ? 'Sommet du classement atteint !'
+                                    : 'Encore ${nextLeague(progress.points)!.minPoints - progress.points} pts '
+                                          'pour la ligue ${nextLeague(progress.points)!.name}',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Score : ${progress.score} / $total',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: LinearProgressIndicator(
-                              value: progress.score / total,
-                              minHeight: 8,
-                              backgroundColor: const Color(0xFF3A2F6B),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                      GameCard(
+                        accent: progress.dailyDone
+                            ? const Color(0xFF4DE1C1)
+                            : const Color(0xFFFFC857),
+                        leading: Icon(
+                          progress.dailyDone
+                              ? Icons.check_circle_rounded
+                              : Icons.local_fire_department_rounded,
+                          color: progress.dailyDone
+                              ? const Color(0xFF4DE1C1)
+                              : const Color(0xFFFFC857),
+                        ),
+                        title: Text(
+                          'Défi du jour : ${progress.dailyChallenge.title}',
+                        ),
+                        subtitle: Text(
+                          progress.dailyDone
+                              ? 'Défi relevé ! +$dailyBonusPoints pts gagnés'
+                              : '${progress.dailyWins} / ${progress.dailyChallenge.target} '
+                                    'parades réussies · +$dailyBonusPoints pts à gagner',
+                        ),
+                        trailing: null,
+                      ),
+                    ],
                   ),
                   trailing: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Card(
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                          ),
-                          leading: const Icon(
-                            Icons.favorite_rounded,
-                            color: Color(0xFFFF6B8B),
-                          ),
-                          title: const Text(
-                            'Mes favoris',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          trailing: const Icon(Icons.arrow_forward_rounded),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (context) =>
-                                  FavoritesScreen(progress: progress),
-                            ),
+                      GameCard(
+                        accent: const Color(0xFFFF6B8B),
+                        leading: const Icon(
+                          Icons.favorite_rounded,
+                          color: Color(0xFFFF6B8B),
+                        ),
+                        title: const Text('Mes favoris'),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (context) =>
+                                FavoritesScreen(progress: progress),
                           ),
                         ),
                       ),
-                      Card(
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                          ),
-                          leading: const Icon(Icons.book_outlined),
-                          title: const Text(
-                            'Mes confidences',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          trailing: const Icon(Icons.arrow_forward_rounded),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (context) =>
-                                  PrivateNotesScreen(progress: progress),
-                            ),
+                      GameCard(
+                        leading: const Icon(Icons.book_outlined),
+                        title: const Text('Mes confidences'),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (context) =>
+                                PrivateNotesScreen(progress: progress),
                           ),
                         ),
                       ),
-                      Card(
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                          ),
-                          leading: const Icon(Icons.merge_type_rounded),
-                          title: const Text(
-                            'Fusion de parades',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          trailing: const Icon(Icons.arrow_forward_rounded),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (context) => const ShieldMergeScreen(),
-                            ),
+                      GameCard(
+                        leading: const Icon(Icons.merge_type_rounded),
+                        title: const Text('Fusion de parades'),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (context) => const ShieldMergeScreen(),
                           ),
                         ),
                       ),
@@ -260,33 +314,22 @@ class HomeScreen extends StatelessWidget {
                         ? 2
                         : 1;
                     Widget domainCard(int index) {
-                      return Card(
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          leading: _IconBadge(
-                            icon: domains[index].icon,
-                            background: const Color(0xFF3B2D80),
-                            color: const Color(0xFFFFC857),
-                          ),
-                          title: Text(
-                            domains[index].title,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          subtitle: Text(
-                            '${domains[index].description}\n'
-                            '${domains[index].modules.length} thèmes',
-                          ),
-                          isThreeLine: true,
-                          trailing: const Icon(Icons.arrow_forward_rounded),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (context) => DomainScreen(
-                                domain: domains[index],
-                                progress: progress,
-                              ),
+                      return GameCard(
+                        leading: _IconBadge(
+                          icon: domains[index].icon,
+                          background: const Color(0xFF3B2D80),
+                          color: const Color(0xFFFFC857),
+                        ),
+                        title: Text(domains[index].title),
+                        subtitle: Text(
+                          '${domains[index].description}\n'
+                          '${domains[index].modules.length} thèmes',
+                        ),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (context) => DomainScreen(
+                              domain: domains[index],
+                              progress: progress,
                             ),
                           ),
                         ),
