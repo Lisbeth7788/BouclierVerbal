@@ -163,6 +163,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                     children: [
                       Text(
                         'Scénario ${scenarioIndex + 1} sur ${module.scenarios.length}',
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w800,
@@ -172,6 +173,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Scénarios réussis : ${widget.progress.scoreFor(module)} / ${module.scenarios.length}',
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium,
                       ),
                       const SizedBox(height: 12),
@@ -235,9 +237,10 @@ class _ModuleScreenState extends State<ModuleScreen> {
                           borderRadius: BorderRadius.circular(22),
                         ),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
                                   Icons.chat_bubble_outline_rounded,
@@ -258,6 +261,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             const SizedBox(height: 12),
                             Text(
                               scenario.situation,
+                              textAlign: TextAlign.center,
                               style: theme.textTheme.titleLarge?.copyWith(
                                 color: const Color(0xFFF4F1FF),
                                 fontWeight: FontWeight.w700,
@@ -280,6 +284,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                         'Un duel est lancé : choisissez et validez avant la fin du '
                         'temps. Une bonne réponse recharge le bouclier, une '
                         'mauvaise ou un temps écoulé le fait baisser.',
+                        textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
                       RadioGroup<int>(
@@ -311,7 +316,10 @@ class _ModuleScreenState extends State<ModuleScreen> {
                                     horizontal: 12,
                                     vertical: 6,
                                   ),
-                                  title: Text(scenario.options[index].text),
+                                  title: Text(
+                                    scenario.options[index].text,
+                                    textAlign: TextAlign.center,
+                                  ),
                                   value: index,
                                   enabled: !validated && !widget.progress.busy,
                                 ),
@@ -354,7 +362,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                           child: Padding(
                             padding: const EdgeInsets.all(16),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Center(
                                   child: Text(
@@ -375,16 +383,22 @@ class _ModuleScreenState extends State<ModuleScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                Text(scenario.temperedOption.text),
+                                Text(
+                                  scenario.temperedOption.text,
+                                  textAlign: TextAlign.center,
+                                ),
                                 Align(
-                                  alignment: Alignment.centerRight,
+                                  alignment: Alignment.center,
                                   child: FavoriteButton(
                                     progress: widget.progress,
                                     id: scenarioFavoriteId(scenario),
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                Text(scenario.explanation),
+                                Text(
+                                  scenario.explanation,
+                                  textAlign: TextAlign.center,
+                                ),
                               ],
                             ),
                           ),

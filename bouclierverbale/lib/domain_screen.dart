@@ -84,9 +84,12 @@ class DomainScreen extends StatelessWidget {
                           ),
                           title: Text(module.title),
                           subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Text(module.description),
+                              Text(
+                                module.description,
+                                textAlign: TextAlign.center,
+                              ),
                               const SizedBox(height: 6),
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(6),

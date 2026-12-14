@@ -193,6 +193,7 @@ class HomeScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 GameAvatar(
                                   mood: progress.shield >= 70
@@ -204,18 +205,20 @@ class HomeScreen extends StatelessWidget {
                                       : AvatarMood.sad,
                                 ),
                                 const SizedBox(width: 16),
-                                Expanded(
+                                Flexible(
                                   child: Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                        CrossAxisAlignment.center,
                                     children: [
                                       Text(
                                         'Votre progression',
+                                        textAlign: TextAlign.center,
                                         style: theme.textTheme.labelLarge,
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
                                         'Score : ${progress.score} / $total',
+                                        textAlign: TextAlign.center,
                                         style: theme.textTheme.titleMedium
                                             ?.copyWith(
                                               fontWeight: FontWeight.w800,
@@ -223,6 +226,9 @@ class HomeScreen extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 4),
                                       Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(
                                             progress.league.icon,
@@ -262,6 +268,7 @@ class HomeScreen extends StatelessWidget {
                                   ? 'Sommet du classement atteint !'
                                   : 'Encore ${nextLeague(progress.points)!.minPoints - progress.points} pts '
                                         'pour la ligue ${nextLeague(progress.points)!.name}',
+                              textAlign: TextAlign.center,
                               style: theme.textTheme.bodySmall,
                             ),
                           ],
@@ -500,46 +507,40 @@ class _DomainTile extends StatelessWidget {
       trailing: null,
       onTap: onTap,
       title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [color, color.withValues(alpha: 0.55)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(domain.icon, color: Colors.white, size: 28),
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [color, color.withValues(alpha: 0.55)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '${domain.modules.length} thèmes',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(domain.icon, color: Colors.white, size: 28),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              '${domain.modules.length} thèmes',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
               ),
-            ],
+            ),
           ),
           const SizedBox(height: 14),
           Text(
             domain.title,
+            textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w900,
             ),
@@ -547,10 +548,14 @@ class _DomainTile extends StatelessWidget {
         ],
       ),
       subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const SizedBox(height: 2),
-          Text(domain.description, style: theme.textTheme.bodyMedium),
+          Text(
+            domain.description,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium,
+          ),
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),

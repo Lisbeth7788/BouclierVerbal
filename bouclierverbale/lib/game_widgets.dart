@@ -160,6 +160,7 @@ class _GameCardState extends State<GameCard> {
                   vertical: 12,
                 ),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (widget.leading != null) ...[
                       widget.leading!,
@@ -167,15 +168,19 @@ class _GameCardState extends State<GameCard> {
                     ],
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           DefaultTextStyle.merge(
                             style: const TextStyle(fontWeight: FontWeight.w800),
+                            textAlign: TextAlign.center,
                             child: widget.title,
                           ),
                           if (widget.subtitle != null) ...[
                             const SizedBox(height: 4),
-                            widget.subtitle!,
+                            DefaultTextStyle.merge(
+                              textAlign: TextAlign.center,
+                              child: widget.subtitle!,
+                            ),
                           ],
                         ],
                       ),
