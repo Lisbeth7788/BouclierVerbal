@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'package:bouclierverbale/main.dart';
 import 'package:bouclierverbale/game_widgets.dart';
@@ -428,10 +428,9 @@ void main() {
       final phraseTitle = find.text('Phrase · ${secondModule.title}');
       await tester.tap(phraseTitle);
       await tester.pumpAndSettle();
-      final tile = find.ancestor(
-        of: find.text(phrase.text),
-        matching: find.byType(GameCard),
-      );
+      final tile = find
+          .ancestor(of: find.text(phrase.text), matching: find.byType(GameCard))
+          .first;
       await tester.tap(
         find.descendant(
           of: tile,
@@ -651,10 +650,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       final phrase = modules.first.phrases.first;
-      final phraseTile = find.ancestor(
-        of: find.text(phrase.text),
-        matching: find.byType(GameCard),
-      );
+      final phraseTile = find
+          .ancestor(of: find.text(phrase.text), matching: find.byType(GameCard))
+          .first;
       await tester.tap(
         find.descendant(
           of: phraseTile,
@@ -690,10 +688,9 @@ void main() {
       await tester.tap(find.text('Phrase · ${modules.first.title}'));
       await tester.pumpAndSettle();
       expect(find.text(phrase.text), findsOneWidget);
-      final favoriteTile = find.ancestor(
-        of: find.text(phrase.text),
-        matching: find.byType(GameCard),
-      );
+      final favoriteTile = find
+          .ancestor(of: find.text(phrase.text), matching: find.byType(GameCard))
+          .first;
       await tester.tap(
         find.descendant(
           of: favoriteTile,

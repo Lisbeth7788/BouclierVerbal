@@ -203,27 +203,42 @@ class FavoritesScreen extends StatelessWidget {
                       );
                     }
                     sections.add(
-                      Card(
-                        margin: EdgeInsets.zero,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                domain.title,
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.titleMedium,
+                      GameCard(
+                        accent: color,
+                        trailing: null,
+                        onTap: () {},
+                        title: Column(
+                          children: [
+                            _FavoriteBadge(icon: domain.icon, color: color),
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
                               ),
-                              Text(
+                              decoration: BoxDecoration(
+                                color: color.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
                                 '$domainCount favori${domainCount == 1 ? '' : 's'}',
-                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.labelMedium
+                                    ?.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                               ),
-                              const SizedBox(height: 4),
-                              ...themes,
-                            ],
-                          ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              domain.title,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w900),
+                            ),
+                          ],
                         ),
+                        subtitle: Column(children: themes),
                       ),
                     );
                   }
