@@ -3,8 +3,8 @@
     "short_name": "Bouclier Verbal",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F8F6FC",
-    "theme_color": "#5146A5",
+    "background_color": "#120E2B",
+    "theme_color": "#120E2B",
     "description": "Des scénarios pour s’entraîner à répondre aux critiques avec calme et assurance.",
     "prefer_related_applications": false,
     "icons": [

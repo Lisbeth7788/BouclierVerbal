@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'app_lock.dart';
+import 'domain_screen.dart';
 import 'favorites_screen.dart';
 import 'home_screen.dart';
 import 'information_screen.dart';
 import 'private_notes_screen.dart';
 import 'progress.dart';
+import 'scenarios.dart';
 import 'search_screen.dart';
 import 'shield_merge_game.dart';
 import 'shield_merge_screen.dart';
@@ -224,11 +226,22 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     '/fusion' => const ShieldMergeScreen(),
     '/recherche' => SearchScreen(progress: progress),
     '/aide' => InformationScreen(
+      progress: progress,
       onEraseAll: () async {
         await progress.eraseAll();
         await LocalShieldMergeStore().write('[]');
       },
     ),
+    _ when _domainIndex(name) != null => DomainScreen(
+      domain: domains[_domainIndex(name)!],
+      progress: progress,
+    ),
     _ => HomeScreen(progress: progress),
   };
+
+  int? _domainIndex(String? name) {
+    final match = RegExp(r'^/domaine-(\d+)$').firstMatch(name ?? '');
+    final index = match == null ? null : int.parse(match.group(1)!);
+    return index != null && index < domains.length ? index : null;
+  }
 }

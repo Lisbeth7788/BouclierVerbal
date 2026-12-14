@@ -72,6 +72,19 @@ d'en démarrer un autre. Les données locales du navigateur sont associées à
 l'adresse et au port ; celles enregistrées sur un autre port ne sont pas
 transférées automatiquement.
 
+## Mise en ligne (Hostinger)
+
+```sh
+flutter build web --release
+```
+
+Envoyez le contenu de `build/web` (pas le dossier lui-même) dans le dossier
+`public_html` de l'hébergement, à la racine du domaine. L'application utilise
+des adresses à `#` (par exemple `/#/favoris`, `/#/domaine-1`) : aucune règle de
+redirection n'est nécessaire. Activez HTTPS sur le domaine. Complétez les
+mentions légales (éditeur et hébergeur) dans `lib/information_screen.dart`
+avant l'envoi.
+
 ## Organisation
 
 - `lib/shield_merge_game.dart` propose le widget autonome `ShieldMergeGame`.

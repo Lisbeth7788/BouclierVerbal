@@ -21,12 +21,20 @@ void main() {
       find.widgetWithText(OutlinedButton, 'Tout effacer'),
       300,
     );
+    await tester.ensureVisible(
+      find.widgetWithText(OutlinedButton, 'Tout effacer'),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(OutlinedButton, 'Tout effacer'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
     expect(progress.isFavorite('x'), isTrue);
 
+    await tester.ensureVisible(
+      find.widgetWithText(OutlinedButton, 'Tout effacer'),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(OutlinedButton, 'Tout effacer'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Tout effacer'));

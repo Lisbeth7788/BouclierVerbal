@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:bouclierverbale/main.dart';
@@ -751,6 +752,37 @@ void main() {
     );
   });
 
+  testWidgets('Un domaine a sa propre adresse', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MyApp(store: MemoryStore()));
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
+    unawaited(navigator.pushNamed('/domaine-1'));
+    await tester.pumpAndSettle();
+    expect(find.text(domains[1].title), findsWidgets);
+    expect(find.byType(ChoiceChip), findsWidgets);
+  });
+
+  test(
+    'La sauvegarde exportée se restaure et refuse les données invalides',
+    () async {
+      final source = ProgressController(MemoryStore());
+      await source.toggleFavorite('a');
+      await source.saveNote('scenario:x', 'secret');
+      final target = ProgressController(MemoryStore());
+      await target.importData(source.exportData());
+      expect(target.isFavorite('a'), isTrue);
+      expect(target.noteFor('scenario:x'), 'secret');
+      await expectLater(target.importData('pas du json'), throwsException);
+      expect(target.isFavorite('a'), isTrue);
+    },
+  );
+
   testWidgets('Une erreur de chargement peut être réessayée', (tester) async {
     final store = MemoryStore()..failReads = true;
     await tester.pumpWidget(MyApp(store: store));
@@ -811,14 +843,12 @@ void main() {
     );
     expect(find.text('Mentions légales'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.textContaining('Informations à compléter avant'),
+      find.textContaining('Hostinger'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(
-      find.textContaining('Informations à compléter avant'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Hostinger'), findsOneWidget);
+    expect(find.textContaining('@'), findsNothing);
   });
 
   testWidgets('Accès direct au scénario 6 sans compléter les précédents', (

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'domain_screen.dart';
 import 'game_widgets.dart';
 import 'league.dart';
 import 'progress.dart';
@@ -384,14 +383,8 @@ class HomeScreen extends StatelessWidget {
                         0,
                         (sum, module) => sum + module.scenarios.length,
                       ),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) => DomainScreen(
-                            domain: domains[index],
-                            progress: progress,
-                          ),
-                        ),
-                      ),
+                      onTap: () =>
+                          Navigator.of(context).pushNamed('/domaine-$index'),
                     );
 
                     return Column(

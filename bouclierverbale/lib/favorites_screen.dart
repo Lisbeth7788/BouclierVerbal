@@ -208,7 +208,8 @@ class FavoritesScreen extends StatelessWidget {
                     children: [
                       const Text(
                         'Retrouvez vos réponses et phrases favorites par '
-                        'domaine et par thème.',
+                        'domaine et par thème. Ils sont gardés sur cet appareil '
+                        'uniquement.',
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),

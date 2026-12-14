@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_lock.dart';
+import 'progress.dart';
 
 class _PinDialog extends StatefulWidget {
   const _PinDialog();
@@ -77,9 +79,65 @@ class _PinDialogState extends State<_PinDialog> {
 }
 
 class InformationScreen extends StatelessWidget {
-  const InformationScreen({super.key, this.onEraseAll});
+  const InformationScreen({super.key, this.onEraseAll, this.progress});
 
   final Future<void> Function()? onEraseAll;
+  final ProgressController? progress;
+
+  Future<void> _copyBackup(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(ClipboardData(text: progress!.exportData()));
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Sauvegarde copiée. Elle contient vos confidences : '
+          'gardez-la dans un endroit privé.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _restoreBackup(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final controller = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Restaurer une sauvegarde'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLines: 6,
+          decoration: const InputDecoration(
+            labelText: 'Collez votre sauvegarde',
+            helperText: 'Vos données actuelles seront remplacées.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text),
+            child: const Text('Restaurer'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null) return;
+    try {
+      await progress!.importData(value.trim());
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Sauvegarde restaurée.')),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Sauvegarde invalide : rien n’a changé.')),
+      );
+    }
+  }
 
   Future<void> _setPin(BuildContext context, AppLockController lock) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -193,10 +251,23 @@ class InformationScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               const Text(
+                'Cette application ne remplace ni un professionnel de santé, '
+                'ni un avocat, ni les services d’urgence.',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              const Text(
                 'En France, en cas de danger immédiat : appelez le 17 ou '
                 'le 112. Si vous ne pouvez pas parler, envoyez un SMS au 114. '
                 'Le 112 fonctionne aussi dans l’Union européenne. Ailleurs, '
                 'contactez les secours de votre pays.',
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'En France, si vous traversez une détresse psychologique ou '
+                'avez des pensées suicidaires, le 3114 est un numéro gratuit, '
+                'accessible à toute heure. Pour un enfant en danger, appelez '
+                'le 119.',
               ),
               const SizedBox(height: 12),
               const Text(
@@ -255,6 +326,31 @@ class InformationScreen extends StatelessWidget {
                 'de connexion selon leurs propres pratiques.',
               ),
               const SizedBox(height: 8),
+              if (progress != null) ...[
+                const Text(
+                  'Changer d’appareil : copiez votre sauvegarde, puis collez-la '
+                  'sur le nouvel appareil.',
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => _copyBackup(context),
+                      icon: const Icon(Icons.copy_all_outlined),
+                      label: const Text('Copier ma sauvegarde'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => _restoreBackup(context),
+                      icon: const Icon(Icons.restore),
+                      label: const Text('Restaurer une sauvegarde'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
               if (AppLockScope.maybeOf(context) case final lock?) ...[
                 const Text(
                   'Verrouillage par code : demande un code de 4 à 8 chiffres '
@@ -313,21 +409,19 @@ class InformationScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Projet personnel destiné à la France. Contact : '
-                'ducteillisbeth@gmail.com.',
+                'Projet personnel destiné à la France. Pour toute question sur '
+                'l’application, utilisez les échanges du dépôt public du projet '
+                'sur GitHub.',
               ),
               const SizedBox(height: 8),
               const Text(
-                'Informations à compléter avant toute publication : identité '
-                'et coordonnées de l’éditeur selon le cadre applicable, '
-                'ainsi que l’identité et les coordonnées complètes de '
-                'l’hébergeur. Hostinger est envisagé mais l’hébergement '
-                'effectif et ses coordonnées restent à confirmer.',
+                'Éditeur et hébergeur : les coordonnées complètes de l’éditeur '
+                'et de l’hébergeur (Hostinger) doivent être indiquées ici '
+                'selon le cadre applicable avant ou lors de la mise en ligne.',
               ),
               const SizedBox(height: 8),
               const Text(
-                'Ces informations et conditions sont provisoires et doivent '
-                'être vérifiées avant publication, notamment selon le mode '
+                'Ces informations et conditions peuvent évoluer selon le mode '
                 'd’hébergement et les services tiers réellement utilisés.',
               ),
               TextButton.icon(

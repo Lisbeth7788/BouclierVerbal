@@ -146,6 +146,40 @@ class ProgressController extends ChangeNotifier {
   Future<void> load() async {
     final value = await _store.read();
     if (value == null) return;
+    _apply(value);
+  }
+
+  // Sauvegarde exportable : même format que le stockage local.
+  String exportData() =>
+      _encode(_completed, _favorites, _notes, _noteDates, _journal);
+
+  // Remplace toutes les données par une sauvegarde valide, sans rien modifier
+  // si elle est invalide.
+  Future<void> importData(String value) async {
+    if (_busy) throw StateError('Une sauvegarde est déjà en cours.');
+    _apply(value);
+    await _save();
+  }
+
+  String _encode(
+    Set<String> completed,
+    Set<String> favorites,
+    Map<String, String> notes,
+    Map<String, DateTime> noteDates,
+    List<JournalEntry> journal,
+  ) => jsonEncode({
+    'completed': completed.toList(),
+    'favorites': favorites.toList(),
+    'notes': notes,
+    'noteDates': noteDates.map(
+      (id, date) => MapEntry(id, date.toUtc().toIso8601String()),
+    ),
+    'journal': journal.map((entry) => entry.toJson()).toList(),
+    if (_dailyKey != null) 'daily': {'date': _dailyKey, 'wins': _dailyWins},
+    'dailyBonus': _dailyBonus,
+  });
+
+  void _apply(String value) {
     final decoded = jsonDecode(value);
     if (decoded is! Map<String, dynamic> ||
         decoded['completed'] is! List ||
@@ -333,18 +367,13 @@ class ProgressController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
     try {
       await _store.write(
-        jsonEncode({
-          'completed': nextCompleted.toList(),
-          'favorites': nextFavorites.toList(),
-          'notes': nextNotes,
-          'noteDates': nextNoteDates.map(
-            (id, date) => MapEntry(id, date.toUtc().toIso8601String()),
-          ),
-          'journal': nextJournal.map((entry) => entry.toJson()).toList(),
-          if (_dailyKey != null)
-            'daily': {'date': _dailyKey, 'wins': _dailyWins},
-          'dailyBonus': _dailyBonus,
-        }),
+        _encode(
+          nextCompleted,
+          nextFavorites,
+          nextNotes,
+          nextNoteDates,
+          nextJournal,
+        ),
       );
       _completed = nextCompleted;
       _favorites = nextFavorites;
