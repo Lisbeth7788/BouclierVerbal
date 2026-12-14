@@ -13,6 +13,53 @@ String _formatDate(DateTime? date) {
       'à ${twoDigits(local.hour)}:${twoDigits(local.minute)}';
 }
 
+Future<void> _confirmDelete(
+  BuildContext context,
+  Future<void> Function() delete,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Supprimer cette confidence ?'),
+      content: const Text('Le texte enregistré sur cet appareil sera effacé.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Annuler'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Supprimer'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+  try {
+    await delete();
+    messenger.clearSnackBars();
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Confidence supprimée.')),
+    );
+  } catch (error) {
+    messenger.clearSnackBars();
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Impossible de supprimer la confidence. Réessayez.'),
+      ),
+    );
+  }
+}
+
+Widget _deleteButton(BuildContext context, Future<void> Function() delete) {
+  return IconButton(
+    tooltip: 'Supprimer la confidence',
+    icon: const Icon(Icons.delete_outline_rounded),
+    onPressed: () => _confirmDelete(context, delete),
+  );
+}
+
 class _PrivacyPoint extends StatelessWidget {
   const _PrivacyPoint({required this.icon, required this.text});
 
@@ -78,7 +125,10 @@ class PrivateNotesScreen extends StatelessWidget {
                                 ? 'Date inconnue'
                                 : 'Enregistrée le ${_formatDate(progress.noteDateFor(themeId))}',
                           ),
-                          trailing: const Icon(Icons.edit_outlined),
+                          trailing: _deleteButton(
+                            context,
+                            () => progress.deleteNote(themeId),
+                          ),
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (context) => PrivateNoteEditor(
@@ -108,7 +158,10 @@ class PrivateNotesScreen extends StatelessWidget {
                               'Scénario ${index + 1} · '
                               '${progress.noteDateFor(noteId) == null ? 'Date inconnue' : 'Enregistrée le ${_formatDate(progress.noteDateFor(noteId))}'}',
                             ),
-                            trailing: const Icon(Icons.edit_outlined),
+                            trailing: _deleteButton(
+                              context,
+                              () => progress.deleteNote(noteId),
+                            ),
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (context) => PrivateNoteEditor(
@@ -132,7 +185,10 @@ class PrivateNotesScreen extends StatelessWidget {
                             'Créée le ${_formatDate(entry.createdAt)}'
                             '${entry.updatedAt != entry.createdAt ? '\nModifiée le ${_formatDate(entry.updatedAt)}' : ''}',
                           ),
-                          trailing: const Icon(Icons.edit_outlined),
+                          trailing: _deleteButton(
+                            context,
+                            () => progress.deleteJournalEntry(entry.id),
+                          ),
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (context) => PrivateNoteEditor.journal(

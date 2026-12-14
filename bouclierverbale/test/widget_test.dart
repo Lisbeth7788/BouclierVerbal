@@ -560,6 +560,17 @@ void main() {
     expect(find.text(secondDomain.title), findsOneWidget);
     expect(find.text(secondScenario.situation), findsNothing);
     expect(find.text(firstScenario.situation), findsOneWidget);
+    await tester.tap(find.byTooltip('Supprimer la confidence').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bilan du thème : ${firstModule.title}'), findsOneWidget);
+    await tester.tap(find.byTooltip('Supprimer la confidence').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bilan du thème : ${firstModule.title}'), findsNothing);
+    expect(find.text(firstScenario.situation), findsOneWidget);
   });
 
   testWidgets('Créer, dater, modifier et supprimer plusieurs confidences', (
