@@ -404,6 +404,10 @@ void main() {
       await tester.tap(find.text('Mes favoris'));
       await tester.pumpAndSettle();
       expect(find.text(firstDomain.title), findsOneWidget);
+      expect(find.text(firstModule.title), findsNothing);
+      await tester.tap(find.text(firstDomain.title));
+      await tester.tap(find.text(secondDomain.title));
+      await tester.pumpAndSettle();
       expect(find.text('1 favori'), findsWidgets);
       expect(find.text('2 favoris'), findsWidgets);
       expect(find.text(firstModule.title), findsOneWidget);
@@ -490,6 +494,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mes favoris'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(domains.first.title));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Scénario · ${modules.first.title}'));
     await tester.pumpAndSettle();
@@ -682,6 +688,8 @@ void main() {
       expect(find.text('Score : 1 / 190'), findsOneWidget);
       await tester.tap(find.text('Mes favoris'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text(domains.first.title));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Scénario · ${modules.first.title}'));
       await tester.pumpAndSettle();
       expect(find.text(firstScenario.temperedOption.text), findsOneWidget);
@@ -857,6 +865,9 @@ void main() {
     await tester.tap(find.text('Mes favoris'));
     await tester.pumpAndSettle();
     expect(find.text('Numérique'), findsOneWidget);
+    await tester.tap(find.text('Numérique'));
+    await tester.tap(find.text('Famille'));
+    await tester.pumpAndSettle();
     expect(find.text('Commentaires agressifs'), findsOneWidget);
     await tester.tap(find.text('Scénario · Commentaires agressifs'));
     await tester.pumpAndSettle();

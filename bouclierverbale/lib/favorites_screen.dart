@@ -87,6 +87,66 @@ class _FavoriteTileState extends State<_FavoriteTile> {
   }
 }
 
+class _DomainSection extends StatefulWidget {
+  const _DomainSection({
+    required this.color,
+    required this.icon,
+    required this.title,
+    required this.count,
+    required this.themes,
+  });
+
+  final Color color;
+  final IconData icon;
+  final String title;
+  final int count;
+  final List<Widget> themes;
+
+  @override
+  State<_DomainSection> createState() => _DomainSectionState();
+}
+
+class _DomainSectionState extends State<_DomainSection> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return GameCard(
+      accent: widget.color,
+      trailing: null,
+      onTap: () => setState(() => _open = !_open),
+      title: Column(
+        children: [
+          _FavoriteBadge(icon: widget.icon, color: widget.color),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: widget.color.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              '${widget.count} favori${widget.count == 1 ? '' : 's'}',
+              style: textTheme.labelMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            widget.title,
+            textAlign: TextAlign.center,
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+          ),
+        ],
+      ),
+      subtitle: _open ? Column(children: widget.themes) : null,
+    );
+  }
+}
+
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key, required this.progress});
 
@@ -203,42 +263,12 @@ class FavoritesScreen extends StatelessWidget {
                       );
                     }
                     sections.add(
-                      GameCard(
-                        accent: color,
-                        trailing: null,
-                        onTap: () {},
-                        title: Column(
-                          children: [
-                            _FavoriteBadge(icon: domain.icon, color: color),
-                            const SizedBox(height: 10),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: color.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                '$domainCount favori${domainCount == 1 ? '' : 's'}',
-                                style: Theme.of(context).textTheme.labelMedium
-                                    ?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            Text(
-                              domain.title,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w900),
-                            ),
-                          ],
-                        ),
-                        subtitle: Column(children: themes),
+                      _DomainSection(
+                        color: color,
+                        icon: domain.icon,
+                        title: domain.title,
+                        count: domainCount,
+                        themes: themes,
                       ),
                     );
                   }
