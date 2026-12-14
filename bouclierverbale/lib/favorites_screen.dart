@@ -5,6 +5,30 @@ import 'game_widgets.dart';
 import 'progress.dart';
 import 'scenarios.dart';
 
+class _FavoriteBadge extends StatelessWidget {
+  const _FavoriteBadge({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [color, color.withValues(alpha: 0.55)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Icon(icon, color: Colors.white, size: 28),
+    );
+  }
+}
+
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key, required this.progress});
 
@@ -36,17 +60,24 @@ class FavoritesScreen extends StatelessWidget {
                           favorites.add(
                             GameCard(
                               accent: const Color(0xFFFF6B8B),
-                              leading: const Icon(
-                                Icons.format_quote_rounded,
-                                color: Color(0xFFFF6B8B),
+                              trailing: null,
+                              title: Column(
+                                children: [
+                                  const _FavoriteBadge(
+                                    icon: Icons.format_quote_rounded,
+                                    color: Color(0xFFFF6B8B),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(scenario.temperedOption.text),
+                                ],
                               ),
-                              title: Text(scenario.temperedOption.text),
-                              subtitle: Text(
-                                'Réponse de scénario\n${scenario.situation}',
-                              ),
-                              trailing: FavoriteButton(
-                                progress: progress,
-                                id: id,
+                              subtitle: Column(
+                                children: [
+                                  Text(
+                                    'Réponse de scénario\n${scenario.situation}',
+                                  ),
+                                  FavoriteButton(progress: progress, id: id),
+                                ],
                               ),
                             ),
                           );
@@ -58,15 +89,22 @@ class FavoritesScreen extends StatelessWidget {
                           favorites.add(
                             GameCard(
                               accent: const Color(0xFF4DE1C1),
-                              leading: const Icon(
-                                Icons.chat_bubble_rounded,
-                                color: Color(0xFF4DE1C1),
+                              trailing: null,
+                              title: Column(
+                                children: [
+                                  const _FavoriteBadge(
+                                    icon: Icons.chat_bubble_rounded,
+                                    color: Color(0xFF4DE1C1),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(phrase.text),
+                                ],
                               ),
-                              title: Text(phrase.text),
-                              subtitle: const Text('Phrase prête à l’emploi'),
-                              trailing: FavoriteButton(
-                                progress: progress,
-                                id: id,
+                              subtitle: Column(
+                                children: [
+                                  const Text('Phrase prête à l’emploi'),
+                                  FavoriteButton(progress: progress, id: id),
+                                ],
                               ),
                             ),
                           );
@@ -129,31 +167,60 @@ class FavoritesScreen extends StatelessWidget {
                     }
                     sections.add(
                       Card(
-                        child: ExpansionTile(
-                          key: PageStorageKey(
-                            'favorites-domain:${domain.title}',
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                domain.title,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              Text(
+                                '$domainCount favori${domainCount == 1 ? '' : 's'}',
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 4),
+                              ...themes,
+                            ],
                           ),
-                          initiallyExpanded: domainCount > 0,
-                          title: Text(domain.title),
-                          subtitle: Text(
-                            '$domainCount favori${domainCount == 1 ? '' : 's'}',
-                          ),
-                          children: themes,
                         ),
                       ),
                     );
                   }
+                  final columns =
+                      MediaQuery.textScalerOf(context).scale(1) > 1.2
+                      ? 1
+                      : constraints.maxWidth >= 1000
+                      ? 3
+                      : constraints.maxWidth >= 640
+                      ? 2
+                      : 1;
+                  final cardWidth =
+                      (constraints.maxWidth -
+                          padding * 2 -
+                          gap * (columns - 1)) /
+                      columns;
                   return ListView(
                     padding: const EdgeInsets.all(padding),
                     children: [
                       const Text(
-                        'Choisissez un domaine, puis un thème pour retrouver '
-                        'vos réponses et phrases favorites. Ajoutez des favoris '
-                        'depuis les thèmes.',
+                        'Retrouvez vos réponses et phrases favorites par '
+                        'domaine et par thème.',
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 12),
-                      ...sections,
+                      const SizedBox(height: 16),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (final section in sections)
+                            SizedBox(width: cardWidth, child: section),
+                        ],
+                      ),
                     ],
                   );
                 },

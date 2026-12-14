@@ -287,33 +287,44 @@ class HomeScreen extends StatelessWidget {
                     ),
                     LayoutBuilder(
                       builder: (context, constraints) {
+                        Widget shortcut(
+                          IconData icon,
+                          String label,
+                          String route, {
+                          Color color = const Color(0xFF8B7BFF),
+                        }) => GameCard(
+                          accent: color,
+                          trailing: null,
+                          title: Column(
+                            children: [
+                              Icon(icon, color: color, size: 30),
+                              const SizedBox(height: 8),
+                              Text(label),
+                            ],
+                          ),
+                          onTap: () => Navigator.of(context).pushNamed(route),
+                        );
                         final shortcuts = [
-                          GameCard(
-                            accent: const Color(0xFFFF6B8B),
-                            leading: const Icon(
-                              Icons.favorite_rounded,
-                              color: Color(0xFFFF6B8B),
-                            ),
-                            title: const Text('Mes favoris'),
-                            onTap: () =>
-                                Navigator.of(context).pushNamed('/favoris'),
+                          shortcut(
+                            Icons.favorite_rounded,
+                            'Mes favoris',
+                            '/favoris',
+                            color: const Color(0xFFFF6B8B),
                           ),
-                          GameCard(
-                            leading: const Icon(Icons.book_outlined),
-                            title: const Text('Mes confidences'),
-                            onTap: () =>
-                                Navigator.of(context).pushNamed('/confidences'),
+                          shortcut(
+                            Icons.book_outlined,
+                            'Mes confidences',
+                            '/confidences',
                           ),
-                          GameCard(
-                            leading: const Icon(Icons.merge_type_rounded),
-                            title: const Text('Fusion de parades'),
-                            onTap: () =>
-                                Navigator.of(context).pushNamed('/fusion'),
+                          shortcut(
+                            Icons.merge_type_rounded,
+                            'Fusion de parades',
+                            '/fusion',
                           ),
                         ];
                         final largeText =
                             MediaQuery.textScalerOf(context).scale(1) > 1.2;
-                        if (constraints.maxWidth < 700 || largeText) {
+                        if (largeText) {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: shortcuts,
@@ -355,9 +366,11 @@ class HomeScreen extends StatelessWidget {
                     const gap = 14.0;
                     final largeText =
                         MediaQuery.textScalerOf(context).scale(1) > 1.2;
-                    final columns = largeText || constraints.maxWidth < 520
+                    final columns = largeText || constraints.maxWidth < 360
                         ? 1
                         : constraints.maxWidth >= 900
+                        ? 5
+                        : constraints.maxWidth >= 600
                         ? 3
                         : 2;
                     Widget tile(int index) => _DomainTile(
