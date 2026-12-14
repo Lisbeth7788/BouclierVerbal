@@ -450,6 +450,10 @@ void main() {
   testWidgets('Les domaines et thèmes restent accessibles sans favori', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MyApp(store: MemoryStore()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mes favoris'));
@@ -1016,22 +1020,26 @@ void main() {
         lessThan(tester.getTopLeft(favorites).dy),
       );
       expect(
-        tester.getBottomLeft(favorites).dy,
-        lessThan(tester.getTopLeft(notes).dy),
-      );
-      expect(
         tester.getBottomLeft(notes).dy,
         lessThan(tester.getTopLeft(domainsHeading).dy),
       );
+      expect(
+        tester.getBottomLeft(progress).dy,
+        lessThan(tester.getTopLeft(favorites).dy),
+      );
       if (size.width < 560) {
         expect(
-          tester.getBottomLeft(progress).dy,
-          lessThan(tester.getTopLeft(favorites).dy),
+          tester.getBottomLeft(favorites).dy,
+          lessThan(tester.getTopLeft(notes).dy),
         );
       } else {
         expect(
-          tester.getTopLeft(favorites).dx,
-          greaterThan(tester.getTopLeft(progress).dx),
+          tester.getTopLeft(notes).dx,
+          greaterThan(tester.getTopLeft(favorites).dx),
+        );
+        expect(
+          tester.getTopLeft(notes).dy,
+          closeTo(tester.getTopLeft(favorites).dy, 1),
         );
       }
       expect(tester.takeException(), isNull);

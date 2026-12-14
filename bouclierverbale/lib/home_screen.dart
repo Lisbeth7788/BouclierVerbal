@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'adaptive_columns.dart';
 import 'domain_screen.dart';
 import 'favorites_screen.dart';
 import 'game_widgets.dart';
@@ -184,158 +183,173 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                AdaptiveColumns(
-                  breakpoint: 560,
-                  leadingFlex: 3,
-                  trailingFlex: 2,
-                  leading: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
-                                children: [
-                                  GameAvatar(
-                                    mood: progress.shield >= 70
-                                        ? AvatarMood.happy
-                                        : progress.shield >= 30
-                                        ? AvatarMood.calm
-                                        : progress.shield > 0
-                                        ? AvatarMood.worried
-                                        : AvatarMood.sad,
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Votre progression',
-                                          style: theme.textTheme.labelLarge,
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          'Score : ${progress.score} / $total',
-                                          style: theme.textTheme.titleMedium
-                                              ?.copyWith(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                GameAvatar(
+                                  mood: progress.shield >= 70
+                                      ? AvatarMood.happy
+                                      : progress.shield >= 30
+                                      ? AvatarMood.calm
+                                      : progress.shield > 0
+                                      ? AvatarMood.worried
+                                      : AvatarMood.sad,
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Votre progression',
+                                        style: theme.textTheme.labelLarge,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'Score : ${progress.score} / $total',
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            progress.league.icon,
+                                            color: progress.league.color,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Flexible(
+                                            child: Text(
+                                              'Ligue ${progress.league.name} · ${progress.points} pts',
+                                              style: TextStyle(
+                                                color: progress.league.color,
                                                 fontWeight: FontWeight.w800,
                                               ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Row(
-                                          children: [
-                                            Icon(
-                                              progress.league.icon,
-                                              color: progress.league.color,
-                                              size: 20,
                                             ),
-                                            const SizedBox(width: 6),
-                                            Flexible(
-                                              child: Text(
-                                                'Ligue ${progress.league.name} · ${progress.points} pts',
-                                                style: TextStyle(
-                                                  color: progress.league.color,
-                                                  fontWeight: FontWeight.w800,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: LinearProgressIndicator(
-                                  value: progress.score / total,
-                                  minHeight: 10,
-                                  semanticsLabel: 'Progression globale',
-                                  backgroundColor: const Color(0xFF3A2F6B),
                                 ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: LinearProgressIndicator(
+                                value: progress.score / total,
+                                minHeight: 10,
+                                semanticsLabel: 'Progression globale',
+                                backgroundColor: const Color(0xFF3A2F6B),
                               ),
-                              const SizedBox(height: 10),
-                              Text(
-                                nextLeague(progress.points) == null
-                                    ? 'Sommet du classement atteint !'
-                                    : 'Encore ${nextLeague(progress.points)!.minPoints - progress.points} pts '
-                                          'pour la ligue ${nextLeague(progress.points)!.name}',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              nextLeague(progress.points) == null
+                                  ? 'Sommet du classement atteint !'
+                                  : 'Encore ${nextLeague(progress.points)!.minPoints - progress.points} pts '
+                                        'pour la ligue ${nextLeague(progress.points)!.name}',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
                         ),
                       ),
-                      GameCard(
-                        accent: progress.dailyDone
+                    ),
+                    GameCard(
+                      accent: progress.dailyDone
+                          ? const Color(0xFF4DE1C1)
+                          : const Color(0xFFFFC857),
+                      leading: Icon(
+                        progress.dailyDone
+                            ? Icons.check_circle_rounded
+                            : Icons.local_fire_department_rounded,
+                        color: progress.dailyDone
                             ? const Color(0xFF4DE1C1)
                             : const Color(0xFFFFC857),
-                        leading: Icon(
-                          progress.dailyDone
-                              ? Icons.check_circle_rounded
-                              : Icons.local_fire_department_rounded,
-                          color: progress.dailyDone
-                              ? const Color(0xFF4DE1C1)
-                              : const Color(0xFFFFC857),
-                        ),
-                        title: Text(
-                          'Défi du jour : ${progress.dailyChallenge.title}',
-                        ),
-                        subtitle: Text(
-                          progress.dailyDone
-                              ? 'Défi relevé ! +$dailyBonusPoints pts gagnés'
-                              : '${progress.dailyWins} / ${progress.dailyChallenge.target} '
-                                    'parades réussies · +$dailyBonusPoints pts à gagner',
-                        ),
-                        trailing: null,
                       ),
-                    ],
-                  ),
-                  trailing: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      GameCard(
-                        accent: const Color(0xFFFF6B8B),
-                        leading: const Icon(
-                          Icons.favorite_rounded,
-                          color: Color(0xFFFF6B8B),
-                        ),
-                        title: const Text('Mes favoris'),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (context) =>
-                                FavoritesScreen(progress: progress),
+                      title: Text(
+                        'Défi du jour : ${progress.dailyChallenge.title}',
+                      ),
+                      subtitle: Text(
+                        progress.dailyDone
+                            ? 'Défi relevé ! +$dailyBonusPoints pts gagnés'
+                            : '${progress.dailyWins} / ${progress.dailyChallenge.target} '
+                                  'parades réussies · +$dailyBonusPoints pts à gagner',
+                      ),
+                      trailing: null,
+                    ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final shortcuts = [
+                          GameCard(
+                            accent: const Color(0xFFFF6B8B),
+                            leading: const Icon(
+                              Icons.favorite_rounded,
+                              color: Color(0xFFFF6B8B),
+                            ),
+                            title: const Text('Mes favoris'),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (context) =>
+                                    FavoritesScreen(progress: progress),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      GameCard(
-                        leading: const Icon(Icons.book_outlined),
-                        title: const Text('Mes confidences'),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (context) =>
-                                PrivateNotesScreen(progress: progress),
+                          GameCard(
+                            leading: const Icon(Icons.book_outlined),
+                            title: const Text('Mes confidences'),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (context) =>
+                                    PrivateNotesScreen(progress: progress),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      GameCard(
-                        leading: const Icon(Icons.merge_type_rounded),
-                        title: const Text('Fusion de parades'),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (context) => const ShieldMergeScreen(),
+                          GameCard(
+                            leading: const Icon(Icons.merge_type_rounded),
+                            title: const Text('Fusion de parades'),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (context) => const ShieldMergeScreen(),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
+                        ];
+                        final largeText =
+                            MediaQuery.textScalerOf(context).scale(1) > 1.2;
+                        if (constraints.maxWidth < 700 || largeText) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: shortcuts,
+                          );
+                        }
+                        return IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < shortcuts.length; i++) ...[
+                                if (i > 0) const SizedBox(width: 12),
+                                Expanded(child: shortcuts[i]),
+                              ],
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 24),
                 Text(
