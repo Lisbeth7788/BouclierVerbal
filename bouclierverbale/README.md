@@ -76,6 +76,12 @@ transférées automatiquement.
   `lib/shield_merge_content.dart` génère localement des formulations provisoires
   à personnaliser.   Il est accessible depuis l'accueil
    (« Fusion de parades », `lib/shield_merge_screen.dart`).
+- `lib/module_screen.dart` fonctionne en duel chronométré (20 s par scénario,
+  réglable via `MyApp(duelSeconds:)`, désactivé si `null`). La jauge de bouclier
+  (`lib/duel_hud.dart`, état de session dans `ProgressController`) gagne 20 %
+  par bonne réponse et perd 25 % par mauvaise réponse ou temps écoulé. La
+  réussite déclenche une animation et un retour sonore/haptique système, dont la
+  disponibilité dépend de la plateforme (souvent muet sur le web).
 - `lib/scenarios.dart` définit les domaines, les thèmes et leurs contenus. Chaque
   scénario doit avoir exactement trois réponses, dont une seule marquée
   `isTempered`, ainsi qu'une explication. Les identifiants des scénarios et

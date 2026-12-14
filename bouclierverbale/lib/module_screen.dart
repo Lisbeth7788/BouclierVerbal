@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'adaptive_columns.dart';
+import 'duel_hud.dart';
 import 'favorite_button.dart';
 import 'information_screen.dart';
 import 'private_notes_screen.dart';
@@ -28,23 +32,64 @@ class _ModuleScreenState extends State<ModuleScreen> {
   late int scenarioIndex;
   int? selectedIndex;
   bool validated = false;
+  bool timedOut = false;
+  bool? lastSuccess;
+  int? _secondsLeft;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     scenarioIndex = widget.initialScenarioIndex;
+    _startTimer();
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
 
+  void _startTimer() {
+    _timer?.cancel();
+    final seconds = widget.progress.duelSeconds;
+    if (seconds == null) return;
+    _secondsLeft = seconds;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || validated) return;
+      setState(() => _secondsLeft = _secondsLeft! - 1);
+      if (_secondsLeft! <= 0 && !widget.progress.busy) _timeUp();
+    });
+  }
+
+  void _timeUp() {
+    _timer?.cancel();
+    widget.progress.applyDuelResult(false);
+    _feedback(false);
+    setState(() {
+      validated = true;
+      timedOut = true;
+      lastSuccess = false;
+      _secondsLeft = 0;
+    });
+  }
+
+  // Les sons système ne sont pas disponibles sur toutes les plateformes.
+  void _feedback(bool success) {
+    SystemSound.play(success ? SystemSoundType.click : SystemSoundType.alert);
+    if (success) {
+      HapticFeedback.mediumImpact();
+    } else {
+      HapticFeedback.heavyImpact();
+    }
+  }
+
   Future<void> validate() async {
     final scenario = widget.module.scenarios[scenarioIndex];
-    if (selectedIndex == null || widget.progress.busy) return;
-    if (scenario.options[selectedIndex!].isTempered) {
+    if (selectedIndex == null || widget.progress.busy || validated) return;
+    final success = scenario.options[selectedIndex!].isTempered;
+    if (success) {
       try {
         await widget.progress.complete(scenario.id);
       } catch (error) {
@@ -57,7 +102,14 @@ class _ModuleScreenState extends State<ModuleScreen> {
         return;
       }
     }
-    if (mounted) setState(() => validated = true);
+    if (!mounted || validated) return;
+    _timer?.cancel();
+    widget.progress.applyDuelResult(success);
+    _feedback(success);
+    setState(() {
+      validated = true;
+      lastSuccess = success;
+    });
   }
 
   void showScenario(int index) {
@@ -65,7 +117,10 @@ class _ModuleScreenState extends State<ModuleScreen> {
       scenarioIndex = index;
       selectedIndex = null;
       validated = false;
+      timedOut = false;
+      lastSuccess = null;
     });
+    _startTimer();
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
   }
 
@@ -117,6 +172,12 @@ class _ModuleScreenState extends State<ModuleScreen> {
                       Text(
                         'Scénarios réussis : ${widget.progress.scoreFor(module)} / ${module.scenarios.length}',
                         style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      DuelHud(
+                        shield: widget.progress.shield,
+                        secondsLeft: validated ? null : _secondsLeft,
+                        totalSeconds: widget.progress.duelSeconds,
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -214,8 +275,9 @@ class _ModuleScreenState extends State<ModuleScreen> {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'Choisissez une réponse, puis validez-la pour afficher le '
-                        'scénario suivant plus bas.',
+                        'Un duel est lancé : choisissez et validez avant la fin du '
+                        'temps. Une bonne réponse recharge le bouclier, une '
+                        'mauvaise ou un temps écoulé le fait baisser.',
                       ),
                       const SizedBox(height: 12),
                       RadioGroup<int>(
@@ -265,6 +327,19 @@ class _ModuleScreenState extends State<ModuleScreen> {
                           child: const Text('Valider ma réponse'),
                         )
                       else ...[
+                        if (lastSuccess != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: DuelResultBanner(
+                              key: ValueKey('$scenarioIndex-$lastSuccess'),
+                              success: lastSuccess!,
+                              message: lastSuccess!
+                                  ? 'Parade réussie ! Bouclier +${ProgressController.shieldGain} %'
+                                  : timedOut
+                                  ? 'Temps écoulé ! Bouclier −${ProgressController.shieldLoss} %'
+                                  : 'Parade ratée ! Bouclier −${ProgressController.shieldLoss} %',
+                            ),
+                          ),
                         Card(
                           color: const Color(0xFF2A2158),
                           shape: RoundedRectangleBorder(
@@ -281,8 +356,13 @@ class _ModuleScreenState extends State<ModuleScreen> {
                               children: [
                                 Center(
                                   child: Text(
-                                    scenario.options[selectedIndex!].isTempered
+                                    !timedOut &&
+                                            scenario
+                                                .options[selectedIndex!]
+                                                .isTempered
                                         ? 'Réponse tempérée'
+                                        : timedOut
+                                        ? 'Temps écoulé : la réponse la plus tempérée'
                                         : 'Une réponse plus tempérée',
                                     textAlign: TextAlign.center,
                                     style: theme.textTheme.titleMedium

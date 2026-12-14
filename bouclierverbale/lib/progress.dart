@@ -79,9 +79,14 @@ class JournalEntry {
 }
 
 class ProgressController extends ChangeNotifier {
-  ProgressController(this._store);
+  ProgressController(this._store, {this.duelSeconds});
+
+  static const shieldGain = 20;
+  static const shieldLoss = 25;
 
   final ProgressStore _store;
+  final int? duelSeconds;
+  int _shield = 100;
   Set<String> _completed = {};
   Set<String> _favorites = {};
   Map<String, String> _notes = {};
@@ -91,6 +96,13 @@ class ProgressController extends ChangeNotifier {
   bool _disposed = false;
 
   bool get busy => _busy;
+  int get shield => _shield;
+
+  void applyDuelResult(bool success) {
+    _shield = (_shield + (success ? shieldGain : -shieldLoss)).clamp(0, 100);
+    if (!_disposed) notifyListeners();
+  }
+
   bool isCompleted(String id) => _completed.contains(id);
   bool isFavorite(String id) => _favorites.contains(id);
   String? noteFor(String id) => _notes[id];

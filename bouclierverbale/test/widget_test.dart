@@ -790,7 +790,13 @@ void main() {
     expect(find.text('Scénarios réussis : 0 / 10'), findsOneWidget);
     expect(
       tester
-          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .widget<LinearProgressIndicator>(
+            find.byWidgetPredicate(
+              (w) =>
+                  w is LinearProgressIndicator &&
+                  w.semanticsLabel == 'Scénarios réussis',
+            ),
+          )
           .value,
       0,
     );
@@ -802,7 +808,13 @@ void main() {
     expect(find.text('Scénarios réussis : 1 / 10'), findsOneWidget);
     expect(
       tester
-          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .widget<LinearProgressIndicator>(
+            find.byWidgetPredicate(
+              (w) =>
+                  w is LinearProgressIndicator &&
+                  w.semanticsLabel == 'Scénarios réussis',
+            ),
+          )
           .value,
       0.1,
     );

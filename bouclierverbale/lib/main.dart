@@ -4,13 +4,14 @@ import 'home_screen.dart';
 import 'progress.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const MyApp(duelSeconds: 20));
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key, this.store});
+  const MyApp({super.key, this.store, this.duelSeconds});
 
   final ProgressStore? store;
+  final int? duelSeconds;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -23,7 +24,10 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-    progress = ProgressController(widget.store ?? LocalProgressStore());
+    progress = ProgressController(
+      widget.store ?? LocalProgressStore(),
+      duelSeconds: widget.duelSeconds,
+    );
     loading = progress.load();
   }
 
