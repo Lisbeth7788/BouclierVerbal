@@ -783,6 +783,29 @@ void main() {
     },
   );
 
+  testWidgets('Le texte agrandi ne casse pas le duel', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(390, 844),
+          textScaler: TextScaler.linear(2),
+        ),
+        child: MyApp(store: MemoryStore()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
+    unawaited(navigator.pushNamed('/domaine-1'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Une erreur de chargement peut être réessayée', (tester) async {
     final store = MemoryStore()..failReads = true;
     await tester.pumpWidget(MyApp(store: store));

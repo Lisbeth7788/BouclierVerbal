@@ -54,7 +54,12 @@ class DuelHud extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              GameAvatar(mood: playerMood, size: 48),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: GameAvatar(mood: playerMood, size: 48),
+                ),
+              ),
               const Text(
                 'VS',
                 style: TextStyle(
@@ -63,11 +68,16 @@ class DuelHud extends StatelessWidget {
                   letterSpacing: 2,
                 ),
               ),
-              GameAvatar(
-                mood: criticMood,
-                name: 'Le critique',
-                size: 48,
-                color: const Color(0xFFFF6B8B),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: GameAvatar(
+                    mood: criticMood,
+                    name: 'Le critique',
+                    size: 48,
+                    color: const Color(0xFFFF6B8B),
+                  ),
+                ),
               ),
             ],
           ),

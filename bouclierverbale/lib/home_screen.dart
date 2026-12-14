@@ -445,11 +445,13 @@ class _HeroPill extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: const Color(0xFFFFC857)),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

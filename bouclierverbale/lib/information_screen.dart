@@ -415,9 +415,15 @@ class InformationScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Éditeur et hébergeur : les coordonnées complètes de l’éditeur '
-                'et de l’hébergeur (Hostinger) doivent être indiquées ici '
-                'selon le cadre applicable avant ou lors de la mise en ligne.',
+                'Éditeur : personne physique non professionnelle, qui a choisi '
+                'de rester anonyme (article 6, III, 2 de la loi pour la '
+                'confiance dans l’économie numérique). Son identité est '
+                'communiquée à l’hébergeur.',
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Hébergeur : Hostinger International Ltd, 61 Lordou Vironos '
+                'Street, 6023 Larnaca, Chypre. Site : www.hostinger.fr.',
               ),
               const SizedBox(height: 8),
               const Text(
