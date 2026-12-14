@@ -76,6 +76,7 @@ class FavoritesScreen extends StatelessWidget {
                       themes.add(
                         ExpansionTile(
                           key: PageStorageKey('favorites-theme:${module.id}'),
+                          initiallyExpanded: favorites.isNotEmpty,
                           title: Text(module.title),
                           subtitle: Text(
                             '${favorites.length} favori${favorites.length == 1 ? '' : 's'}',
@@ -132,6 +133,7 @@ class FavoritesScreen extends StatelessWidget {
                           key: PageStorageKey(
                             'favorites-domain:${domain.title}',
                           ),
+                          initiallyExpanded: domainCount > 0,
                           title: Text(domain.title),
                           subtitle: Text(
                             '$domainCount favori${domainCount == 1 ? '' : 's'}',

@@ -1,16 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'domain_screen.dart';
-import 'favorites_screen.dart';
 import 'game_widgets.dart';
-import 'information_screen.dart';
 import 'league.dart';
-import 'private_notes_screen.dart';
 import 'progress.dart';
 import 'scenarios.dart';
-import 'search_screen.dart';
-import 'shield_merge_game.dart';
-import 'shield_merge_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.progress});
@@ -44,25 +38,12 @@ class HomeScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Rechercher un scénario',
             icon: const Icon(Icons.search),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (context) => SearchScreen(progress: progress),
-              ),
-            ),
+            onPressed: () => Navigator.of(context).pushNamed('/recherche'),
           ),
           IconButton(
             tooltip: 'Aide et informations',
             icon: const Icon(Icons.info_outline),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (context) => InformationScreen(
-                  onEraseAll: () async {
-                    await progress.eraseAll();
-                    await LocalShieldMergeStore().write('[]');
-                  },
-                ),
-              ),
-            ),
+            onPressed: () => Navigator.of(context).pushNamed('/aide'),
           ),
         ],
       ),
@@ -314,31 +295,20 @@ class HomeScreen extends StatelessWidget {
                               color: Color(0xFFFF6B8B),
                             ),
                             title: const Text('Mes favoris'),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (context) =>
-                                    FavoritesScreen(progress: progress),
-                              ),
-                            ),
+                            onTap: () =>
+                                Navigator.of(context).pushNamed('/favoris'),
                           ),
                           GameCard(
                             leading: const Icon(Icons.book_outlined),
                             title: const Text('Mes confidences'),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (context) =>
-                                    PrivateNotesScreen(progress: progress),
-                              ),
-                            ),
+                            onTap: () =>
+                                Navigator.of(context).pushNamed('/confidences'),
                           ),
                           GameCard(
                             leading: const Icon(Icons.merge_type_rounded),
                             title: const Text('Fusion de parades'),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (context) => const ShieldMergeScreen(),
-                              ),
-                            ),
+                            onTap: () =>
+                                Navigator.of(context).pushNamed('/fusion'),
                           ),
                         ];
                         final largeText =

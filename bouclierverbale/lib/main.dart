@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'app_lock.dart';
+import 'favorites_screen.dart';
 import 'home_screen.dart';
+import 'information_screen.dart';
+import 'private_notes_screen.dart';
 import 'progress.dart';
+import 'search_screen.dart';
 import 'shield_merge_game.dart';
+import 'shield_merge_screen.dart';
 
 void main() {
   runApp(const MyApp(duelSeconds: 20));
@@ -175,38 +180,55 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           ),
         ),
       ),
-      home: FutureBuilder<void>(
-        future: loading,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
-          if (snapshot.hasError) {
-            return Scaffold(
-              body: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Impossible de charger votre progression.'),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () {
-                        setState(() {
-                          loading = _load();
-                        });
-                      },
-                      child: const Text('Réessayer'),
-                    ),
-                  ],
+      onGenerateRoute: (settings) => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (context) => FutureBuilder<void>(
+          future: loading,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+            if (snapshot.hasError) {
+              return Scaffold(
+                body: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Impossible de charger votre progression.'),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: () {
+                          setState(() {
+                            loading = _load();
+                          });
+                        },
+                        child: const Text('Réessayer'),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          }
-          return HomeScreen(progress: progress);
-        },
+              );
+            }
+            return _screenFor(settings.name);
+          },
+        ),
       ),
     );
   }
+
+  Widget _screenFor(String? name) => switch (name) {
+    '/favoris' => FavoritesScreen(progress: progress),
+    '/confidences' => PrivateNotesScreen(progress: progress),
+    '/fusion' => const ShieldMergeScreen(),
+    '/recherche' => SearchScreen(progress: progress),
+    '/aide' => InformationScreen(
+      onEraseAll: () async {
+        await progress.eraseAll();
+        await LocalShieldMergeStore().write('[]');
+      },
+    ),
+    _ => HomeScreen(progress: progress),
+  };
 }

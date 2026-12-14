@@ -409,25 +409,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(firstDomain.title), findsOneWidget);
       expect(find.text('2 favoris'), findsOneWidget);
-      expect(find.text(firstModule.title), findsNothing);
-      await tester.tap(find.text(firstDomain.title));
-      await tester.pumpAndSettle();
       expect(find.text(firstModule.title), findsOneWidget);
       expect(find.text(otherModule.title), findsOneWidget);
       expect(find.text(secondDomain.title), findsOneWidget);
-      await tester.tap(find.text(firstModule.title));
-      await tester.pumpAndSettle();
       expect(find.textContaining(scenario.situation), findsOneWidget);
       await tester.tap(find.text(firstModule.title));
       await tester.pumpAndSettle();
       expect(find.textContaining(scenario.situation), findsNothing);
       await tester.tap(find.text(firstModule.title));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(secondDomain.title));
-      await tester.pumpAndSettle();
+      expect(find.textContaining(scenario.situation), findsOneWidget);
       expect(find.text(secondModule.title), findsOneWidget);
-      await tester.tap(find.text(secondModule.title));
-      await tester.pumpAndSettle();
       final tile = find.ancestor(
         of: find.text(phrase.text),
         matching: find.byType(GameCard),
@@ -485,12 +477,13 @@ void main() {
 
     await tester.pumpWidget(MyApp(store: store));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Mes favoris'));
+    await tester.scrollUntilVisible(
+      find.text('Mes favoris'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mes favoris'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(domains.first.title));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(modules.first.title));
     await tester.pumpAndSettle();
     expect(find.text(scenario.temperedOption.text), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -683,10 +676,6 @@ void main() {
       expect(find.text('Score : 1 / 200'), findsOneWidget);
       await tester.tap(find.text('Mes favoris'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(domains.first.title));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(modules.first.title));
-      await tester.pumpAndSettle();
       expect(find.text(firstScenario.temperedOption.text), findsOneWidget);
       expect(find.text(phrase.text), findsOneWidget);
       final favoriteTile = find.ancestor(
@@ -859,18 +848,10 @@ void main() {
     await tester.tap(find.text('Mes favoris'));
     await tester.pumpAndSettle();
     expect(find.text('Numérique'), findsOneWidget);
-    await tester.tap(find.text('Numérique'));
-    await tester.pumpAndSettle();
     expect(find.text('Commentaires agressifs'), findsOneWidget);
-    await tester.tap(find.text('Commentaires agressifs'));
-    await tester.pumpAndSettle();
     expect(find.textContaining('Réponse de scénario'), findsOneWidget);
     expect(find.text('Famille'), findsOneWidget);
-    await tester.tap(find.text('Famille'));
-    await tester.pumpAndSettle();
     expect(find.text('Commentaires personnels'), findsOneWidget);
-    await tester.tap(find.text('Commentaires personnels'));
-    await tester.pumpAndSettle();
     expect(find.text('Phrase prête à l’emploi'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
